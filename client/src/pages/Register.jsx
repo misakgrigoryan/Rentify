@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PipLogin from "../components/auth/PipLogin.jsx";
@@ -18,11 +18,41 @@ export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [phone, setPhone] = useState("");
-  const [age, setAge] = useState(25); // used only in the browser, never sent or stored
+  const [age, setAge] = useState(16); // used only in the browser, never sent or stored
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // While the Pip loop runs, the age and both boxes fill in by themselves.
+  // Touching the page (pip:live) stops the demo.
+  useEffect(() => {
+    let timers = [];
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const start = () => {
+      clear();
+      setAge(16);
+      setTerms(false);
+      setPrivacy(false);
+      timers.push(setTimeout(() => setAge(23), 8800));
+      timers.push(setTimeout(() => setTerms(true), 9400));
+      timers.push(setTimeout(() => setPrivacy(true), 9700));
+      timers.push(setTimeout(() => { setTerms(false); setPrivacy(false); }, 11900));
+    };
+    const stop = () => {
+      clear();
+      setTerms(false);
+      setPrivacy(false);
+    };
+    start();
+    window.addEventListener("pip:loop", start);
+    window.addEventListener("pip:live", stop);
+    return () => {
+      clear();
+      window.removeEventListener("pip:loop", start);
+      window.removeEventListener("pip:live", stop);
+    };
+  }, []);
 
   // Called by the Create account button at the bottom of the Pip stage
   async function onSubmit({ name, email, password }) {
@@ -42,7 +72,6 @@ export default function Register() {
     }
   }
 
-  // Positions are stage coordinates, so these sit above the button at top 1420
   const extra = (
     <div style={{ position: "absolute", left: 320, top: 0, width: 440, height: 0, zIndex: 3, fontFamily: "Geist, system-ui, sans-serif", color: "#111" }}>
       <label htmlFor="pip-phone" style={{ position: "absolute", top: 830, left: 0, fontSize: 14, fontWeight: 600, color: "#333" }}>{t("auth.phone")}</label>
@@ -57,7 +86,7 @@ export default function Register() {
       />
 
       <div style={{ position: "absolute", top: 926, left: 0, width: 440 }}>
-        <AgeWheel label={t("auth.ageLabel")} hint={t("auth.ageHint")} value={age} onChange={setAge} min={1} max={100} widthClass="w-full" />
+        <AgeWheel label={t("auth.ageLabel")} hint={t("auth.ageHint")} value={age} onChange={setAge} min={16} max={85} widthClass="w-full" />
       </div>
 
       <fieldset style={{ position: "absolute", top: 1230, left: 0, width: 440, margin: 0, padding: 0, border: 0, display: "grid", gap: 10 }}>
@@ -73,7 +102,7 @@ export default function Register() {
       </fieldset>
 
       {error && (
-        <p role="alert" style={{ position: "absolute", top: 1382, left: 0, width: 440, margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
+        <p role="alert" style={{ position: "absolute", top: 1406, left: 0, width: 440, margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
       )}
     </div>
   );

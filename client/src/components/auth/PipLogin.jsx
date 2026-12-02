@@ -275,7 +275,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
   const propsRef = useRef({});
   propsRef.current = { onSubmit, T, reg };
   const uiRef = useRef({
-    live: false, cx: 930, cy: 940, focus: null, emailBad: false, hover: false,
+    live: false, cx: 930, cy: 940, focus: null, emailBad: false, badAt: -99, hover: false,
     clickedAt: -99, keyAt: -99, lastActive: 0, name: "", email: "", submitting: false,
   });
   uiRef.current.submitting = submitting;
@@ -285,6 +285,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
     const ui = uiRef.current;
     if (!ui.live) {
       ui.live = true;
+      window.dispatchEvent(new Event("pip:live"));
       if (nameRef.current) nameRef.current.value = "";
       if (emailRef.current) emailRef.current.value = "";
       if (passRef.current) passRef.current.value = "";
@@ -307,7 +308,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
     const password = passRef.current.value || "";
     if (reg && !name) { setMsg(TT.fillName); return; }
     if (!email) { setMsg(TT.fillEmail); return; }
-    if (isBadEmail(email)) { ui.emailBad = true; setMsg(""); return; }
+    if (isBadEmail(email)) { ui.emailBad = true; ui.badAt = now(); setMsg(""); return; }
     if (!password) { setMsg(TT.fillPassword); return; }
     setMsg("");
     propsRef.current.onSubmit({ name, email, password });
@@ -384,7 +385,8 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
         passRef.current.value = tx.pass;
       }
       const em = emailRef.current;
-      const shake = p.alert > 0.05 && (live || t < 4.4) ? Math.sin(t * 40) * 6 * p.alert : 0;
+      const shakeEnv = live ? Math.max(0, 1 - (now() - ui.badAt) / 2.5) : (t < 4.4 ? p.alert : 0);
+      const shake = live && !ui.emailBad ? 0 : Math.sin(t * 40) * 6 * shakeEnv;
       em.style.transform = `translateX(${shake}px)`;
       const border = lerpC([229, 229, 229], RED, p.alert);
       em.style.borderColor = p.alert > 0.01 ? `rgb(${border.join(",")})` : "";
@@ -421,6 +423,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
       if (ui.live && tNow - ui.lastActive > 20 && !ui.focus) {
         ui.live = false;
         loopStart = tNow;
+        window.dispatchEvent(new Event("pip:loop"));
       }
       const t = ui.live ? tNow : (tNow - loopStart) % LOOP;
       drawFrame(t, ui.live);
@@ -518,7 +521,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
           className="pip-field"
           style={fieldStyle(L.emailTop)}
           onFocus={() => { goLive(); uiRef.current.focus = "email"; uiRef.current.emailBad = false; }}
-          onBlur={() => { const ui = uiRef.current; ui.focus = null; ui.emailBad = isBadEmail(ui.email); }}
+          onBlur={() => { const ui = uiRef.current; ui.focus = null; ui.emailBad = isBadEmail(ui.email); if (ui.emailBad) ui.badAt = now(); }}
           onChange={(e) => { const ui = uiRef.current; ui.email = e.target.value; ui.keyAt = now(); ui.lastActive = now(); }}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }}
         />

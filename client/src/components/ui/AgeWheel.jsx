@@ -4,8 +4,10 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 const ITEM = 48;
 const VISIBLE = 5;
 const CENTER = Math.floor(VISIBLE / 2) * ITEM;
+const THUMB = 28;
+const TRACK_H = VISIBLE * ITEM;
 
-// Returns how much the element is scaled on screen (1 when not scaled)
+// How much the element is scaled on screen (1 when not scaled)
 const scaleOf = (el) => {
   const r = el.getBoundingClientRect();
   return el.offsetHeight ? r.height / el.offsetHeight : 1;
@@ -47,13 +49,21 @@ export default function AgeWheel({
 
   const y = useMotionValue(-selectedIndex * ITEM);
   const containerRef = useRef(null);
+  const trackRef = useRef(null);
   const drag = useRef(null);
   const moved = useRef(false);
+  const barDrag = useRef(false);
   const wheelLock = useRef(false);
   const minY = -(count - 1) * ITEM;
 
+  // The scroll bar thumb follows the wheel position
+  const thumbTop = useTransform(y, (v) => {
+    const frac = count > 1 ? clampN((-v / ITEM) / (count - 1), 0, 1) : 0;
+    return frac * (TRACK_H - THUMB);
+  });
+
   useEffect(() => {
-    if (drag.current) return;
+    if (drag.current || barDrag.current) return;
     const target = -selectedIndex * ITEM;
     if (Math.abs(y.get() - target) > 0.5) {
       animate(y, target, { type: "spring", stiffness: 420, damping: 30 });
@@ -128,7 +138,7 @@ export default function AgeWheel({
     snapTo(indexFromY(projected), velocityPxMs * 1000);
   }
 
-  // Tap a row to jump to it. Ignored if the finger was dragging.
+  // Tap a row to jump to it
   function onClick(e) {
     if (moved.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -136,6 +146,34 @@ export default function AgeWheel({
     const localY = (e.clientY - rect.top) / s;
     const row = Math.round((localY - CENTER - ITEM / 2 - y.get()) / ITEM);
     snapTo(row);
+  }
+
+  // Scroll bar: pointer position on the bar picks the value directly
+  function indexFromBar(e) {
+    const rect = trackRef.current.getBoundingClientRect();
+    const s = scaleOf(trackRef.current) || 1;
+    const local = (e.clientY - rect.top) / s;
+    const frac = clampN((local - THUMB / 2) / (TRACK_H - THUMB), 0, 1);
+    return Math.round(frac * (count - 1));
+  }
+
+  function onBarDown(e) {
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    barDrag.current = true;
+    y.stop();
+    snapTo(indexFromBar(e));
+  }
+
+  function onBarMove(e) {
+    if (!barDrag.current) return;
+    e.stopPropagation();
+    snapTo(indexFromBar(e));
+  }
+
+  function onBarUp(e) {
+    e.stopPropagation();
+    barDrag.current = false;
   }
 
   function onKeyDown(e) {
@@ -165,7 +203,7 @@ export default function AgeWheel({
         onPointerCancel={onPointerUp}
         onClick={onClick}
         onKeyDown={onKeyDown}
-        style={{ height: VISIBLE * ITEM, perspective: 700, overscrollBehavior: "contain" }}
+        style={{ height: TRACK_H, perspective: 700, overscrollBehavior: "contain" }}
         className={`relative mx-auto ${widthClass} touch-none select-none overflow-hidden rounded-3xl bg-bg ring-1 ring-border focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/30`}
       >
         <div
@@ -185,8 +223,29 @@ export default function AgeWheel({
         ))}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-bg to-transparent" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg to-transparent" />
+
+        {/* Scroll bar on the left: drag it to move quickly through the values */}
+        <div
+          ref={trackRef}
+          aria-hidden="true"
+          onPointerDown={onBarDown}
+          onPointerMove={onBarMove}
+          onPointerUp={onBarUp}
+          onPointerCancel={onBarUp}
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-3 left-2 top-3 z-10 w-2.5 cursor-pointer rounded-full bg-border"
+        >
+          <motion.div
+            style={{ top: thumbTop, height: THUMB }}
+            className="absolute -left-1 w-4 rounded-full bg-teal shadow-md"
+          />
+        </div>
       </motion.div>
       {hint && <p className="text-center text-xs text-muted">{hint}</p>}
     </div>
   );
+}
+
+function clampN(v, a, b) {
+  return Math.min(b, Math.max(a, v));
 }
