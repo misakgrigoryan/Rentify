@@ -5,7 +5,8 @@ import "@fontsource/geist/600.css";
 import "@fontsource/geist/800.css";
 import "@fontsource/geist-mono/400.css";
 
-// ---- stage geometry (design units, 1080 x 1080) ----
+// Stage geometry in design units. The stage scales to the window.
+// On phones it shows only the card area (cropped), so text stays readable.
 const S = 1080;
 const LOOP = 14;
 const COLS = 15, ROWS = 9, PITCH = 12;
@@ -13,14 +14,13 @@ const CARD = { x: 280, y: 380, w: 520 };
 const PIP = { x: 420, y: 196, w: 240, h: 200 };
 const PIP_CX = PIP.x + PIP.w / 2;
 const NAME = "Mila", A = "mila@quelm", B = ".so", PASS = "mila2026";
+const REG_DY = 80;
 
-// Field positions for each mode
 const LAYOUT = {
-  login: { cardH: 470, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752, dy: 0, shadowTop: 836 },
-  register: { cardH: 530, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 832, dy: 80, shadowTop: 900 },
+  login: { H: 1080, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752 },
+  register: { H: 1500, cardH: 1060, shadowTop: 1456, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 832 },
 };
 
-// Cursor path for the login loop: [time, x, y]
 const CUR = [
   [0, 930, 940], [0.9, 600, 560], [1.0, 480, 586], [3.1, 480, 586],
   [3.4, 480, 694], [4.6, 480, 694], [4.7, 560, 586], [5.6, 560, 586],
@@ -29,7 +29,6 @@ const CUR = [
   [14, 930, 940],
 ];
 const CLICKS_LOGIN = [1.0, 3.4, 4.7, 6.2, 9.6];
-// Register: a name click first, then the login sequence starts 0.2s later
 const CLICKS_REG = [0.3, 1.2, 3.6, 4.9, 6.4, 9.8];
 
 const LED_OFF = [22, 30, 40];
@@ -43,7 +42,6 @@ const STR = {
   ru: { quiet: "Тихие пространства", welcome: "С возвращением", createTitle: "Создать аккаунт", email: "Эл. почта", name: "Имя", password: "Пароль", signIn: "Войти", create: "Создать аккаунт", checking: "Проверка", domain: "Добавьте домен", welcomeName: "С возвращением, Мила", welcomeNew: "Добро пожаловать, Мила" },
 };
 
-// ---- helpers ----
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const sm = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
 const inRange = (t, a, b) => t >= a && t < b;
@@ -70,7 +68,7 @@ function cursorAt(t, reg) {
   }
   const lt = reg ? t - 0.2 : t;
   const c = loginCursor(lt);
-  return reg && lt >= 1.0 ? [c[0], c[1], c[2] + LAYOUT.register.dy] : c;
+  return reg && lt >= 1.0 ? [c[0], c[1], c[2] + REG_DY] : c;
 }
 
 function typedCount(str, start, end, t) {
@@ -92,7 +90,6 @@ function alertAt(t) {
   return Math.min(sm((t - 3.1) / 0.3), 1 - sm((t - 5.4) / 0.5));
 }
 
-// What is typed at a given time. lt is the login clock (register is shifted by 0.2s).
 function textsAt(t, reg) {
   const lt = reg ? t - 0.2 : t;
   const clearAll = lt >= 11.9;
@@ -103,7 +100,7 @@ function textsAt(t, reg) {
   };
 }
 
-function basePose(cx, cy, dy) {
+function basePose(cx, cy) {
   return {
     face: "dot",
     lx: clamp(Math.round((cx - PIP_CX) / 160), -1, 1),
@@ -114,7 +111,6 @@ function basePose(cx, cy, dy) {
   };
 }
 
-// Timeline pose (the 14 second loop)
 function poseTL(t, reg) {
   const cur = cursorAt(t, reg);
   const p = basePose(cur[1], cur[2]);
@@ -148,7 +144,6 @@ function poseTL(t, reg) {
     p.nod = Math.sin((lt - 5.9) * Math.PI * 4) * 6 * (1 - (lt - 5.9) / 0.5);
   }
 
-  // Covers his screen and ducks, then peeks with one eye
   const cover = Math.max(0, sm((lt - 6.4) / 0.4) - sm((lt - 7.0) / 0.4));
   if (inRange(lt, 6.4, 7.0)) p.face = "covered";
   if (inRange(lt, 7.0, 8.5)) p.face = "peek";
@@ -184,19 +179,13 @@ function poseTL(t, reg) {
   return p;
 }
 
-// Live pose, driven by what the visitor actually does
 function poseLive(ui, t) {
   const p = basePose(ui.cx, ui.cy);
   if (ui.focus === "password") {
     p.face = "covered"; p.cover = 1; p.sink = 14;
-  } else if (ui.focus === "name") {
-    const n = Math.min(ui.name.length, 20);
-    p.face = n ? "narrow" : "dot";
-    p.lx = clamp(Math.round(-1 + (2 * n) / 20), -1, 1);
-    const u = (t - ui.keyAt) / 0.2;
-    p.hop = u >= 0 && u < 1 ? Math.sin(u * Math.PI) * 10 : 0;
-  } else if (ui.focus === "email") {
-    const n = Math.min(ui.email.length, 20);
+  } else if (ui.focus === "name" || ui.focus === "email") {
+    const text = ui.focus === "name" ? ui.name : ui.email;
+    const n = Math.min(text.length, 20);
     p.face = n ? "narrow" : "dot";
     p.lx = clamp(Math.round(-1 + (2 * n) / 20), -1, 1);
     const u = (t - ui.keyAt) / 0.2;
@@ -215,7 +204,6 @@ function poseLive(ui, t) {
   return p;
 }
 
-// Face patterns on the 15 x 9 LED grid
 const PAT = {
   dot: [[0, 0], [1, 0], [0, 1], [1, 1]],
   narrow: [[-1, 0], [0, 0], [1, 0]],
@@ -240,7 +228,6 @@ for (let y = 7; y >= 1; y--) PERIM.push([0, y]);
 function bitsFor(p) {
   const out = new Uint8Array(COLS * ROWS);
   const set = (x, y) => { if (x >= 0 && x < COLS && y >= 0 && y < ROWS) out[y * COLS + x] = 1; };
-
   if (p.face === "loader") {
     const start = Math.floor(p.ring);
     for (let k = 0; k < 8; k++) {
@@ -250,7 +237,6 @@ function bitsFor(p) {
     return out;
   }
   if (p.face === "covered") return out;
-
   const isPeek = p.face === "peek";
   const pattern = PAT[isPeek ? "dot" : p.face] || PAT.dot;
   const centers = isPeek ? [[10, 3]] : [[4, 3], [10, 3]];
@@ -261,11 +247,12 @@ function bitsFor(p) {
   return out;
 }
 
-export default function PipLogin({ mode = "login", onSubmit, submitting = false }) {
+export default function PipLogin({ mode = "login", onSubmit, submitting = false, extra = null }) {
   const { i18n } = useTranslation();
   const T = STR[i18n.language] || STR.en;
   const reg = mode === "register";
   const L = reg ? LAYOUT.register : LAYOUT.login;
+  const H = L.H;
 
   const wrapRef = useRef(null), stageRef = useRef(null), pipRef = useRef(null);
   const ballRef = useRef(null), earLRef = useRef(null), earRRef = useRef(null);
@@ -274,6 +261,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
   const nameRef = useRef(null), emailRef = useRef(null), passRef = useRef(null), domainRef = useRef(null);
   const btnTextRef = useRef(null), spinRef = useRef(null);
   const cursorRef = useRef(null), rippleRef = useRef(null);
+  const view = useRef({ s: 1, x: 0, y: 0 });
   const propsRef = useRef({});
   propsRef.current = { onSubmit, T, reg };
   const uiRef = useRef({
@@ -282,7 +270,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
   });
   uiRef.current.submitting = submitting;
 
-  // Visitor takes over: stop the loop and clear the fields once
   function goLive() {
     const ui = uiRef.current;
     if (!ui.live) {
@@ -297,8 +284,8 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
 
   function toStage(e) {
     const r = wrapRef.current.getBoundingClientRect();
-    const s = r.width / S;
-    return [(e.clientX - r.left) / s, (e.clientY - r.top) / s];
+    const v = view.current;
+    return [(e.clientX - r.left) / v.s + v.x, (e.clientY - r.top) / v.s + v.y];
   }
 
   function submit() {
@@ -317,12 +304,25 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
     const rec = new URLSearchParams(window.location.search).has("rec");
     const ui = uiRef.current;
     const reg = mode === "register";
+    const H = reg ? LAYOUT.register.H : LAYOUT.login.H;
+
+    // Desktop: the whole stage. Phone: only the card area, cropped and enlarged.
+    const layout = (wrapW) => {
+      const mobile = wrapW < 700;
+      const v = mobile ? { x: 240, y: 120, w: 600, h: H - 120 } : { x: 0, y: 0, w: S, h: H };
+      const s = wrapW / v.w;
+      view.current = { s, x: v.x, y: v.y };
+      wrapRef.current.style.height = `${v.h * s}px`;
+      stageRef.current.style.transform = `scale(${s}) translate(${-v.x}px, ${-v.y}px)`;
+    };
+    layout(wrapRef.current.clientWidth);
+    const ro = new ResizeObserver(([entry]) => layout(entry.contentRect.width));
+    ro.observe(wrapRef.current);
 
     const drawFrame = (t, live) => {
       const T = propsRef.current.T;
       const p = live ? poseLive(ui, t) : poseTL(t, reg);
 
-      // LEDs cross-fade dot by dot, each averaging a few samples with a small diagonal delay
       const cache = new Map();
       const bitsAt = (time) => {
         const key = time.toFixed(3);
@@ -345,7 +345,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
           : "none";
       }
 
-      // Antenna ball and ears: white, red when alarmed, green when happy
       const light = lerpC(lerpC([255, 255, 255], RED, p.alert), GREEN, p.green);
       const lightCss = `rgb(${light.join(",")})`;
       ballRef.current.style.background = lightCss;
@@ -353,11 +352,9 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
       earRRef.current.style.background = lightCss;
       ballRef.current.style.boxShadow = p.alert + p.green > 0.05 ? `0 0 14px 4px rgba(${light.join(",")},0.6)` : "none";
 
-      // Pip body: lift, sink, jump, nod, lean toward the cursor, shake, squash
       pipRef.current.style.transform =
         `translate(0px, ${p.sink - p.lift + p.jump + p.nod}px) rotate(${p.lean + p.shake}deg) scale(${1 + p.squash}, ${1 - p.squash})`;
 
-      // Hands rest on the card rim, and move over the face when he covers it
       const rim = [[395, 366], [685, 366]];
       const cov = [[492, 286], [588, 286]];
       [handLRef, handRRef].forEach((ref, i) => {
@@ -366,7 +363,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
         ref.current.style.transform = `translate(${x - 17}px, ${y - 17}px)`;
       });
 
-      // Fields: typed text on the timeline, red and shaking when the domain is missing
       if (!live) {
         const tx = textsAt(t, reg);
         if (nameRef.current) nameRef.current.value = tx.name;
@@ -381,7 +377,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
       domainRef.current.style.opacity = p.alert;
       domainRef.current.style.filter = `blur(${(6 * (1 - p.alert)).toFixed(2)}px)`;
 
-      // Button label and spinner
       const idle = reg ? T.create : T.signIn;
       const done = reg ? T.welcomeNew : T.welcomeName;
       const label = p.label === "checking" ? T.checking : p.label === "welcome" ? done : idle;
@@ -389,7 +384,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
       spinRef.current.style.opacity = p.label === "checking" ? 1 : 0;
       spinRef.current.style.transform = `rotate(${p.spin}deg)`;
 
-      // Cursor and click ripple (only during the loop)
       const cur = cursorRef.current, rip = rippleRef.current;
       if (live) {
         cur.style.opacity = 0;
@@ -406,12 +400,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
       }
     };
 
-    // Scale the 1080 stage to the window
-    const ro = new ResizeObserver(([entry]) => {
-      stageRef.current.style.transform = `scale(${entry.contentRect.width / S})`;
-    });
-    ro.observe(wrapRef.current);
-
     let loopStart = now();
     let raf = 0;
     const frame = () => {
@@ -425,7 +413,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
       raf = requestAnimationFrame(frame);
     };
 
-    // Debug hook: window.__render(seconds) draws any moment of the timeline
     window.__render = (sec) => drawFrame(sec, false);
 
     if (reduce) drawFrame(3.0, false);
@@ -454,8 +441,8 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
         goLive();
       }}
       style={{
-        position: "relative", margin: "0 auto", width: "100%", maxWidth: "min(100%, 96vh)",
-        aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 32, background: "#ece7df",
+        position: "relative", margin: "0 auto", width: "100%", maxWidth: 1000,
+        overflow: "hidden", background: "transparent",
         fontFamily: "Geist, system-ui, sans-serif", userSelect: "none",
       }}
     >
@@ -463,10 +450,9 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
         .pip-field:focus, .pip-field:focus-visible { border-color: #111 !important; box-shadow: 0 0 0 4px rgba(17,17,17,.08); }
       `}</style>
 
-      <div ref={stageRef} style={{ position: "absolute", left: 0, top: 0, width: S, height: S, transformOrigin: "0 0" }}>
+      <div ref={stageRef} style={{ position: "absolute", left: 0, top: 0, width: S, height: H, transformOrigin: "0 0" }}>
         <div aria-hidden="true" style={{ position: "absolute", left: 250, top: L.shadowTop, width: 580, height: 36, borderRadius: "50%", background: "radial-gradient(rgba(40,30,20,.25), transparent 70%)" }} />
 
-        {/* Pip */}
         <div ref={pipRef} aria-hidden="true" style={{ position: "absolute", left: PIP.x, top: PIP.y, width: PIP.w, height: PIP.h, transformOrigin: "50% 100%", zIndex: 1 }}>
           <div style={{ position: "absolute", left: 118, top: -44, width: 4, height: 44, background: "#111" }} />
           <div ref={ballRef} style={{ position: "absolute", left: 108, top: -60, width: 24, height: 24, borderRadius: "50%", border: "3px solid #111", background: "#fff" }} />
@@ -489,7 +475,6 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
           </div>
         </div>
 
-        {/* Card */}
         <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: L.cardH, borderRadius: 36, background: "#fff", boxShadow: "0 30px 80px -20px rgba(40,30,20,.35)", zIndex: 2 }} />
         <div style={{ position: "absolute", left: 320, top: 412, zIndex: 3, fontFamily: "'Geist Mono', monospace", fontSize: 15, letterSpacing: ".14em", textTransform: "uppercase", color: "#7a7a7a" }}>
           {T.quiet}
@@ -510,7 +495,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
           </>
         )}
 
-        <label htmlFor="pip-email" style={labelStyle(reg ? L.emailLabel : L.emailLabel)}>{T.email}</label>
+        <label htmlFor="pip-email" style={labelStyle(L.emailLabel)}>{T.email}</label>
         <input
           id="pip-email"
           ref={emailRef}
@@ -557,11 +542,12 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false 
           <span ref={btnTextRef}>{reg ? T.create : T.signIn}</span>
         </button>
 
-        {/* Hands on the rim */}
+        {/* Extra fields and messages, drawn inside the same stage */}
+        {extra}
+
         <div ref={handLRef} aria-hidden="true" style={handStyle} />
         <div ref={handRRef} aria-hidden="true" style={handStyle} />
 
-        {/* Cursor and click ripple (shown during the loop only) */}
         <div ref={rippleRef} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: 40, height: 40, borderRadius: "50%", border: "3px solid rgba(0,0,0,.45)", opacity: 0, zIndex: 9, pointerEvents: "none" }} />
         <svg ref={cursorRef} aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" style={{ position: "absolute", left: 0, top: 0, zIndex: 10, pointerEvents: "none", opacity: 0 }}>
           <path d="M4 2v18l5-5 4 8 3-1.5-4-7.5h7z" fill="#111" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />

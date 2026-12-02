@@ -1,11 +1,16 @@
 import { useEffect, useRef } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 
-const ITEM = 48;                 // height of one row in px
-const VISIBLE = 5;               // rows visible at once
+const ITEM = 48;
+const VISIBLE = 5;
 const CENTER = Math.floor(VISIBLE / 2) * ITEM;
 
-// One row. Its position, tilt, fade, scale and blur depend on its distance from the centre.
+// Returns how much the element is scaled on screen (1 when not scaled)
+const scaleOf = (el) => {
+  const r = el.getBoundingClientRect();
+  return el.offsetHeight ? r.height / el.offsetHeight : 1;
+};
+
 function WheelRow({ index, y, label, selected, textClass }) {
   const d = useTransform(y, (v) => index + v / ITEM);
   const translateY = useTransform(y, (v) => index * ITEM + v + CENTER);
@@ -31,7 +36,6 @@ function WheelRow({ index, y, label, selected, textClass }) {
   );
 }
 
-// Props: value, onChange, and either min/max (numbers) or items ([{ value, label }]).
 export default function AgeWheel({
   value, onChange, min = 1, max = 100, items, label, hint,
   textClass = "text-2xl", widthClass = "w-40",
@@ -48,7 +52,6 @@ export default function AgeWheel({
   const wheelLock = useRef(false);
   const minY = -(count - 1) * ITEM;
 
-  // Follow the value when it changes from outside (for example, from the date inputs)
   useEffect(() => {
     if (drag.current) return;
     const target = -selectedIndex * ITEM;
@@ -66,7 +69,6 @@ export default function AgeWheel({
     if (list[target].value !== value) onChange(list[target].value);
   }
 
-  // Latest handler, used by the native wheel listener
   const wheelHandler = useRef(null);
   wheelHandler.current = (e) => {
     if (Math.abs(e.deltaY) < 4) return;
@@ -76,7 +78,6 @@ export default function AgeWheel({
     snapTo(currentIndex() + Math.sign(e.deltaY));
   };
 
-  // Native listener so the page does not scroll while the pointer is over the wheel
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -93,22 +94,24 @@ export default function AgeWheel({
     e.currentTarget.setPointerCapture(e.pointerId);
     y.stop();
     moved.current = false;
+    const s = scaleOf(e.currentTarget) || 1;
     drag.current = {
-      startY: e.clientY,
+      startClient: e.clientY,
       startOffset: y.get(),
-      samples: [{ t: performance.now(), y: e.clientY }],
+      scale: s,
+      samples: [{ t: performance.now(), y: e.clientY / s }],
     };
   }
 
   function onPointerMove(e) {
     const d = drag.current;
     if (!d) return;
-    if (Math.abs(e.clientY - d.startY) > 6) moved.current = true;
-    let next = d.startOffset + (e.clientY - d.startY);
+    if (Math.abs(e.clientY - d.startClient) > 6) moved.current = true;
+    let next = d.startOffset + (e.clientY - d.startClient) / d.scale;
     if (next > 0) next *= 0.35;
     if (next < minY) next = minY + (next - minY) * 0.35;
     y.set(next);
-    d.samples.push({ t: performance.now(), y: e.clientY });
+    d.samples.push({ t: performance.now(), y: e.clientY / d.scale });
     if (d.samples.length > 6) d.samples.shift();
   }
 
@@ -125,10 +128,13 @@ export default function AgeWheel({
     snapTo(indexFromY(projected), velocityPxMs * 1000);
   }
 
+  // Tap a row to jump to it. Ignored if the finger was dragging.
   function onClick(e) {
     if (moved.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const row = Math.round((e.clientY - rect.top - CENTER - y.get()) / -ITEM);
+    const s = scaleOf(containerRef.current) || 1;
+    const localY = (e.clientY - rect.top) / s;
+    const row = Math.round((localY - CENTER - ITEM / 2 - y.get()) / ITEM);
     snapTo(row);
   }
 

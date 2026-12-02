@@ -24,10 +24,15 @@ export default function Login() {
     }
   }
 
+  const extra = error ? (
+    <div style={{ position: "absolute", left: 320, top: 820, width: 440, zIndex: 3 }}>
+      <p role="alert" style={{ margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
+    </div>
+  ) : null;
+
   return (
     <section className="mx-auto w-full px-4 py-6">
-      <PipLogin mode="login" onSubmit={onSubmit} submitting={submitting} />
-      {error && <p role="alert" className="mx-auto mt-4 max-w-md rounded-2xl bg-danger/10 p-3 text-center text-sm text-danger">{error}</p>}
+      <PipLogin mode="login" onSubmit={onSubmit} submitting={submitting} extra={extra} />
       <p className="mt-6 text-center text-sm text-muted">
         {t("auth.noAccount")}{" "}
         <Link to="/register" className="font-semibold text-primary hover:underline">{t("auth.signUp")}</Link>
