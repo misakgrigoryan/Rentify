@@ -24,7 +24,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Called by the Create account button on the Pip stage
+  // Called by the Create account button at the bottom of the Pip stage
   async function onSubmit({ name, email, password }) {
     setError("");
     if (phone && !PHONE_OK(phone)) { setError(t("auth.phoneInvalid")); return; }
@@ -42,9 +42,10 @@ export default function Register() {
     }
   }
 
+  // Positions are stage coordinates, so these sit above the button at top 1420
   const extra = (
-    <div style={{ position: "absolute", left: 320, top: 896, width: 440, display: "flex", flexDirection: "column", gap: 14, zIndex: 3, fontFamily: "Geist, system-ui, sans-serif", color: "#111" }}>
-      <label htmlFor="pip-phone" style={{ fontSize: 14, fontWeight: 600, color: "#333" }}>{t("auth.phone")}</label>
+    <div style={{ position: "absolute", left: 320, top: 0, width: 440, height: 0, zIndex: 3, fontFamily: "Geist, system-ui, sans-serif", color: "#111" }}>
+      <label htmlFor="pip-phone" style={{ position: "absolute", top: 876, left: 0, fontSize: 14, fontWeight: 600, color: "#333" }}>{t("auth.phone")}</label>
       <input
         id="pip-phone"
         type="tel"
@@ -52,12 +53,14 @@ export default function Register() {
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         className="pip-field"
-        style={fieldBox}
+        style={{ ...fieldBox, position: "absolute", top: 898, left: 0 }}
       />
 
-      <AgeWheel label={t("auth.ageLabel")} hint={t("auth.ageHint")} value={age} onChange={setAge} min={1} max={100} widthClass="w-full" />
+      <div style={{ position: "absolute", top: 972, left: 0, width: 440 }}>
+        <AgeWheel label={t("auth.ageLabel")} hint={t("auth.ageHint")} value={age} onChange={setAge} min={1} max={100} widthClass="w-full" />
+      </div>
 
-      <fieldset style={{ margin: 0, padding: 0, border: 0, display: "grid", gap: 10 }}>
+      <fieldset style={{ position: "absolute", top: 1276, left: 0, width: 440, margin: 0, padding: 0, border: 0, display: "grid", gap: 10 }}>
         <legend style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("auth.consentLegend")}</legend>
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15, lineHeight: 1.4, color: "#222" }}>
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: "#111" }} />
@@ -69,7 +72,9 @@ export default function Register() {
         </label>
       </fieldset>
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>}
+      {error && (
+        <p role="alert" style={{ position: "absolute", top: 1368, left: 0, width: 440, margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
+      )}
     </div>
   );
 

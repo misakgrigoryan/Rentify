@@ -18,7 +18,7 @@ const REG_DY = 80;
 
 const LAYOUT = {
   login: { H: 1080, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752 },
-  register: { H: 1500, cardH: 1060, shadowTop: 1456, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 832 },
+  register: { H: 1580, cardH: 1120, shadowTop: 1520, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 1420 },
 };
 
 const CUR = [
@@ -61,6 +61,15 @@ function loginCursor(t) {
   return CUR[CUR.length - 1];
 }
 
+// Vertical offset for the register cursor. It glides down to the bottom button, then back.
+function regDy(lt) {
+  if (lt < 8.4) return 80;
+  if (lt < 9.4) return 80 + 540 * (lt - 8.4);
+  if (lt < 10.6) return 620;
+  if (lt < 11.2) return 620 - 540 * ((lt - 10.6) / 0.6);
+  return 80;
+}
+
 function cursorAt(t, reg) {
   if (reg && t < 1.2) {
     if (t < 0.3) { const u = t / 0.3; return [t, 930 + (480 - 930) * u, 940 + (586 - 940) * u]; }
@@ -68,7 +77,7 @@ function cursorAt(t, reg) {
   }
   const lt = reg ? t - 0.2 : t;
   const c = loginCursor(lt);
-  return reg && lt >= 1.0 ? [c[0], c[1], c[2] + REG_DY] : c;
+  return reg && lt >= 1.0 ? [c[0], c[1], c[2] + regDy(lt)] : c;
 }
 
 function typedCount(str, start, end, t) {
