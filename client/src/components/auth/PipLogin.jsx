@@ -17,8 +17,8 @@ const NAME = "Mila", A = "mila@quelm", B = ".so", PASS = "mila2026";
 const REG_DY = 80;
 
 const LAYOUT = {
-  login: { H: 1080, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752, msgTop: 822 },
-  register: { H: 1580, cardH: 1120, shadowTop: 1520, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 1420, msgTop: 1486 },
+  login: { H: 920, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752, msgTop: 822 },
+  register: { H: 1460, cardH: 1016, shadowTop: 1416, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 1316, msgTop: 1382 },
 };
 
 const CUR = [
@@ -64,9 +64,9 @@ function loginCursor(t) {
 // Vertical offset for the register cursor. It glides down to the bottom button, then back.
 function regDy(lt) {
   if (lt < 8.4) return 80;
-  if (lt < 9.4) return 80 + 540 * (lt - 8.4);
-  if (lt < 10.6) return 620;
-  if (lt < 11.2) return 620 - 540 * ((lt - 10.6) / 0.6);
+  if (lt < 9.4) return 80 + 484 * (lt - 8.4);
+  if (lt < 10.6) return 564;
+  if (lt < 11.2) return 564 - 484 * ((lt - 10.6) / 0.6);
   return 80;
 }
 
@@ -323,7 +323,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
     // Desktop: the whole stage. Phone: only the card area, cropped and enlarged.
     const layout = (wrapW) => {
       const mobile = wrapW < 700;
-      const v = mobile ? { x: 240, y: 120, w: 600, h: H - 120 } : { x: 0, y: 0, w: S, h: H };
+      const v = mobile ? { x: 240, y: 120, w: 600, h: H - 120 } : { x: 0, y: 120, w: S, h: H - 120 };
       const s = wrapW / v.w;
       view.current = { s, x: v.x, y: v.y };
       wrapRef.current.style.height = `${v.h * s}px`;
