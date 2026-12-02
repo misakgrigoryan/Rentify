@@ -9,13 +9,18 @@ import "@fontsource/geist-mono/400.css";
 const S = 1080;
 const LOOP = 14;
 const COLS = 15, ROWS = 9, PITCH = 12;
-const CARD = { x: 280, y: 380, w: 520, h: 470 };
+const CARD = { x: 280, y: 380, w: 520 };
 const PIP = { x: 420, y: 196, w: 240, h: 200 };
 const PIP_CX = PIP.x + PIP.w / 2;
-const EMAIL_Y = 560, PASS_Y = 668, BTN_Y = 752;
-const A = "mila@quelm", B = ".so", PASS = "mila2026";
+const NAME = "Mila", A = "mila@quelm", B = ".so", PASS = "mila2026";
 
-// Cursor path for the loop: [time, x, y]
+// Field positions for each mode
+const LAYOUT = {
+  login: { cardH: 470, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752, dy: 0, shadowTop: 836 },
+  register: { cardH: 530, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 832, dy: 80, shadowTop: 900 },
+};
+
+// Cursor path for the login loop: [time, x, y]
 const CUR = [
   [0, 930, 940], [0.9, 600, 560], [1.0, 480, 586], [3.1, 480, 586],
   [3.4, 480, 694], [4.6, 480, 694], [4.7, 560, 586], [5.6, 560, 586],
@@ -23,7 +28,9 @@ const CUR = [
   [8.5, 540, 780], [9.6, 540, 780], [10.6, 540, 780], [11.2, 930, 940],
   [14, 930, 940],
 ];
-const CLICKS = [1.0, 3.4, 4.7, 6.2, 9.6];
+const CLICKS_LOGIN = [1.0, 3.4, 4.7, 6.2, 9.6];
+// Register: a name click first, then the login sequence starts 0.2s later
+const CLICKS_REG = [0.3, 1.2, 3.6, 4.9, 6.4, 9.8];
 
 const LED_OFF = [22, 30, 40];
 const LED_ON = [234, 246, 255];
@@ -31,9 +38,9 @@ const RED = [255, 88, 88];
 const GREEN = [120, 235, 160];
 
 const STR = {
-  en: { quiet: "Quiet spaces", welcome: "Welcome back", email: "Email", password: "Password", signIn: "Sign in", checking: "Checking", domain: "Add the domain", welcomeName: "Welcome back, Mila" },
-  hy: { quiet: "Հանգիստ տարածքներ", welcome: "Բարի վերադարձ", email: "Էլ. փոստ", password: "Գաղտնաբառ", signIn: "Մուտք", checking: "Ստուգում", domain: "Ավելացրեք դոմենը", welcomeName: "Բարի վերադարձ, Միլա" },
-  ru: { quiet: "Тихие пространства", welcome: "С возвращением", email: "Эл. почта", password: "Пароль", signIn: "Войти", checking: "Проверка", domain: "Добавьте домен", welcomeName: "С возвращением, Мила" },
+  en: { quiet: "Quiet spaces", welcome: "Welcome back", createTitle: "Create account", email: "Email", name: "Name", password: "Password", signIn: "Sign in", create: "Create account", checking: "Checking", domain: "Add the domain", welcomeName: "Welcome back, Mila", welcomeNew: "Welcome, Mila" },
+  hy: { quiet: "Հանգիստ տարածքներ", welcome: "Բարի վերադարձ", createTitle: "Ստեղծել հաշիվ", email: "Էլ. փոստ", name: "Անուն", password: "Գաղտնաբառ", signIn: "Մուտք", create: "Ստեղծել հաշիվ", checking: "Ստուգում", domain: "Ավելացրեք դոմենը", welcomeName: "Բարի վերադարձ, Միլա", welcomeNew: "Բարի գալուստ, Միլա" },
+  ru: { quiet: "Тихие пространства", welcome: "С возвращением", createTitle: "Создать аккаунт", email: "Эл. почта", name: "Имя", password: "Пароль", signIn: "Войти", create: "Создать аккаунт", checking: "Проверка", domain: "Добавьте домен", welcomeName: "С возвращением, Мила", welcomeNew: "Добро пожаловать, Мила" },
 };
 
 // ---- helpers ----
@@ -44,7 +51,7 @@ const now = () => performance.now() / 1000;
 const lerpC = (a, b, v) => a.map((c, i) => Math.round(c + (b[i] - c) * v));
 const isBadEmail = (v) => v.includes("@") && !/@[^@\s]+\.[^@\s]+$/.test(v);
 
-function cursorAt(t) {
+function loginCursor(t) {
   if (t <= CUR[0][0]) return CUR[0];
   for (let i = 0; i < CUR.length - 1; i++) {
     const a = CUR[i], b = CUR[i + 1];
@@ -54,6 +61,16 @@ function cursorAt(t) {
     }
   }
   return CUR[CUR.length - 1];
+}
+
+function cursorAt(t, reg) {
+  if (reg && t < 1.2) {
+    if (t < 0.3) { const u = t / 0.3; return [t, 930 + (480 - 930) * u, 940 + (586 - 940) * u]; }
+    return [t, 480, 586];
+  }
+  const lt = reg ? t - 0.2 : t;
+  const c = loginCursor(lt);
+  return reg && lt >= 1.0 ? [c[0], c[1], c[2] + LAYOUT.register.dy] : c;
 }
 
 function typedCount(str, start, end, t) {
@@ -70,15 +87,23 @@ function hopAt(str, start, end, t) {
   return u >= 0 && u < 1 ? Math.sin(u * Math.PI) * 10 : 0;
 }
 
-const emailText = (t) => (t >= 11.9 ? "" : A.slice(0, typedCount(A, 1.6, 3.0, t)) + B.slice(0, typedCount(B, 4.9, 5.4, t)));
-const passText = (t) => (t >= 11.9 ? "" : PASS.slice(0, typedCount(PASS, 7.2, 8.4, t)));
-
 function alertAt(t) {
   if (t < 3.1 || t > 5.9) return 0;
   return Math.min(sm((t - 3.1) / 0.3), 1 - sm((t - 5.4) / 0.5));
 }
 
-function basePose(cx, cy) {
+// What is typed at a given time. lt is the login clock (register is shifted by 0.2s).
+function textsAt(t, reg) {
+  const lt = reg ? t - 0.2 : t;
+  const clearAll = lt >= 11.9;
+  return {
+    name: reg && !clearAll ? NAME.slice(0, typedCount(NAME, 0.5, 1.1, t)) : "",
+    email: clearAll ? "" : A.slice(0, typedCount(A, 1.6, 3.0, lt)) + B.slice(0, typedCount(B, 4.9, 5.4, lt)),
+    pass: clearAll ? "" : PASS.slice(0, typedCount(PASS, 7.2, 8.4, lt)),
+  };
+}
+
+function basePose(cx, cy, dy) {
   return {
     face: "dot",
     lx: clamp(Math.round((cx - PIP_CX) / 160), -1, 1),
@@ -90,62 +115,71 @@ function basePose(cx, cy) {
 }
 
 // Timeline pose (the 14 second loop)
-function poseTL(t) {
-  const cur = cursorAt(t);
+function poseTL(t, reg) {
+  const cur = cursorAt(t, reg);
   const p = basePose(cur[1], cur[2]);
-  p.alert = alertAt(t);
 
-  if (inRange(t, 1.0, 3.1)) {
+  if (reg && t < 1.2) {
+    p.face = t >= 0.5 ? "narrow" : "dot";
+    p.lx = t >= 0.5 ? clamp(Math.round(-1 + (2 * typedCount(NAME, 0.5, 1.1, t)) / NAME.length), -1, 1) : 0;
+    p.hop = hopAt(NAME, 0.5, 1.1, t);
+    return p;
+  }
+
+  const lt = reg ? t - 0.2 : t;
+  p.alert = alertAt(lt);
+
+  if (inRange(lt, 1.0, 3.1)) {
     p.face = "narrow";
-    p.lx = clamp(Math.round(-1 + (2 * typedCount(A, 1.6, 3.0, t)) / A.length), -1, 1);
-    p.hop = hopAt(A, 1.6, 3.0, t);
+    p.lx = clamp(Math.round(-1 + (2 * typedCount(A, 1.6, 3.0, lt)) / A.length), -1, 1);
+    p.hop = hopAt(A, 1.6, 3.0, lt);
   }
-  if (inRange(t, 3.1, 4.6)) {
+  if (inRange(lt, 3.1, 4.6)) {
     p.face = "cross";
-    p.shake = inRange(t, 3.1, 4.3) ? Math.sin((t - 3.1) * 26) * 8 * (1 - (t - 3.1) / 1.2) : 0;
+    p.shake = inRange(lt, 3.1, 4.3) ? Math.sin((lt - 3.1) * 26) * 8 * (1 - (lt - 3.1) / 1.2) : 0;
   }
-  if (inRange(t, 4.6, 5.9)) {
+  if (inRange(lt, 4.6, 5.9)) {
     p.face = "narrow";
     p.lx = 1;
-    p.hop = hopAt(B, 4.9, 5.4, t);
+    p.hop = hopAt(B, 4.9, 5.4, lt);
   }
-  if (inRange(t, 5.9, 6.4)) {
+  if (inRange(lt, 5.9, 6.4)) {
     p.face = "arc";
-    p.nod = Math.sin((t - 5.9) * Math.PI * 4) * 6 * (1 - (t - 5.9) / 0.5);
+    p.nod = Math.sin((lt - 5.9) * Math.PI * 4) * 6 * (1 - (lt - 5.9) / 0.5);
   }
 
   // Covers his screen and ducks, then peeks with one eye
-  const cover = Math.max(0, sm((t - 6.4) / 0.4) - sm((t - 7.0) / 0.4));
-  if (inRange(t, 6.4, 7.0)) p.face = "covered";
-  if (inRange(t, 7.0, 8.5)) p.face = "peek";
+  const cover = Math.max(0, sm((lt - 6.4) / 0.4) - sm((lt - 7.0) / 0.4));
+  if (inRange(lt, 6.4, 7.0)) p.face = "covered";
+  if (inRange(lt, 7.0, 8.5)) p.face = "peek";
   p.cover = cover;
   p.sink = 14 * cover;
 
-  if (inRange(t, 8.5, 9.6)) {
+  if (inRange(lt, 8.5, 9.6)) {
     p.face = "star";
-    p.green = sm((t - 8.5) / 0.4);
+    p.green = sm((lt - 8.5) / 0.4);
   }
-  if (inRange(t, 9.6, 10.8)) {
+  if (inRange(lt, 9.6, 10.8)) {
     p.face = "loader";
-    p.ring = (t - 9.6) * 14;
+    p.ring = (lt - 9.6) * 14;
     p.green = 1;
     p.label = "checking";
-    p.spin = (t - 9.6) * 720;
+    p.spin = (lt - 9.6) * 720;
   }
-  if (inRange(t, 10.8, 11.6)) {
-    const q = (t - 10.8) / 0.8;
+  if (inRange(lt, 10.8, 11.6)) {
+    const q = (lt - 10.8) / 0.8;
     p.face = "heart";
     p.green = 1;
     p.label = "welcome";
     p.jump = -26 * Math.abs(Math.sin(q * Math.PI));
     p.squash = 0.1 * Math.sin(q * Math.PI * 2) * (1 - q);
   }
-  if (t >= 8.5) p.lift = 14 * (sm((t - 8.5) / 0.5) - sm((t - 11.0) / 0.4));
+  if (lt >= 8.5) p.lift = 14 * (sm((lt - 8.5) / 0.5) - sm((lt - 11.0) / 0.4));
 
-  if (inRange(t, 11.6, 13.3)) {
+  if (inRange(lt, 11.6, 13.3)) {
     p.face = "sleep";
-    p.sink = 150 * (sm((t - 11.6) / 0.8) - sm((t - 12.6) / 0.6));
-    p.green = 1 - sm((t - 11.6) / 0.4);
+    p.sink = 150 * (sm((lt - 11.6) / 0.8) - sm((lt - 12.6) / 0.6));
+    p.green = 1 - sm((lt - 11.6) / 0.4);
   }
   return p;
 }
@@ -155,6 +189,12 @@ function poseLive(ui, t) {
   const p = basePose(ui.cx, ui.cy);
   if (ui.focus === "password") {
     p.face = "covered"; p.cover = 1; p.sink = 14;
+  } else if (ui.focus === "name") {
+    const n = Math.min(ui.name.length, 20);
+    p.face = n ? "narrow" : "dot";
+    p.lx = clamp(Math.round(-1 + (2 * n) / 20), -1, 1);
+    const u = (t - ui.keyAt) / 0.2;
+    p.hop = u >= 0 && u < 1 ? Math.sin(u * Math.PI) * 10 : 0;
   } else if (ui.focus === "email") {
     const n = Math.min(ui.email.length, 20);
     p.face = n ? "narrow" : "dot";
@@ -221,22 +261,24 @@ function bitsFor(p) {
   return out;
 }
 
-export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
+export default function PipLogin({ mode = "login", onSubmit, submitting = false }) {
   const { i18n } = useTranslation();
   const T = STR[i18n.language] || STR.en;
+  const reg = mode === "register";
+  const L = reg ? LAYOUT.register : LAYOUT.login;
 
   const wrapRef = useRef(null), stageRef = useRef(null), pipRef = useRef(null);
   const ballRef = useRef(null), earLRef = useRef(null), earRRef = useRef(null);
   const ledRefs = useRef([]);
   const handLRef = useRef(null), handRRef = useRef(null);
-  const emailRef = useRef(null), passRef = useRef(null), domainRef = useRef(null);
+  const nameRef = useRef(null), emailRef = useRef(null), passRef = useRef(null), domainRef = useRef(null);
   const btnTextRef = useRef(null), spinRef = useRef(null);
   const cursorRef = useRef(null), rippleRef = useRef(null);
   const propsRef = useRef({});
-  propsRef.current = { onSubmit, T };
+  propsRef.current = { onSubmit, T, reg };
   const uiRef = useRef({
     live: false, cx: 930, cy: 940, focus: null, emailBad: false, hover: false,
-    clickedAt: -99, keyAt: -99, lastActive: 0, email: "", submitting: false,
+    clickedAt: -99, keyAt: -99, lastActive: 0, name: "", email: "", submitting: false,
   });
   uiRef.current.submitting = submitting;
 
@@ -245,9 +287,10 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
     const ui = uiRef.current;
     if (!ui.live) {
       ui.live = true;
+      if (nameRef.current) nameRef.current.value = "";
       if (emailRef.current) emailRef.current.value = "";
       if (passRef.current) passRef.current.value = "";
-      ui.email = ""; ui.focus = null; ui.emailBad = false;
+      ui.name = ""; ui.email = ""; ui.focus = null; ui.emailBad = false;
     }
     ui.lastActive = now();
   }
@@ -260,27 +303,30 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
 
   function submit() {
     const ui = uiRef.current;
+    const name = (nameRef.current?.value || "").trim();
     const email = (emailRef.current.value || "").trim();
     const password = passRef.current.value || "";
+    if (reg && !name) return;
     if (!email || !password) return;
     if (isBadEmail(email)) { ui.emailBad = true; return; }
-    propsRef.current.onSubmit({ email, password });
+    propsRef.current.onSubmit({ name, email, password });
   }
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rec = new URLSearchParams(window.location.search).has("rec");
     const ui = uiRef.current;
+    const reg = mode === "register";
 
     const drawFrame = (t, live) => {
       const T = propsRef.current.T;
-      const p = live ? poseLive(ui, t) : poseTL(t);
+      const p = live ? poseLive(ui, t) : poseTL(t, reg);
 
-      // LEDs: each one averages a few samples with a small diagonal delay, so they cross-fade dot by dot
+      // LEDs cross-fade dot by dot, each averaging a few samples with a small diagonal delay
       const cache = new Map();
       const bitsAt = (time) => {
         const key = time.toFixed(3);
-        if (!cache.has(key)) cache.set(key, bitsFor(live ? poseLive(ui, time) : poseTL(time)));
+        if (!cache.has(key)) cache.set(key, bitsFor(live ? poseLive(ui, time) : poseTL(time, reg)));
         return cache.get(key);
       };
       const onC = lerpC(LED_ON, RED, p.alert);
@@ -321,11 +367,13 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
       });
 
       // Fields: typed text on the timeline, red and shaking when the domain is missing
-      const em = emailRef.current;
       if (!live) {
-        em.value = emailText(t);
-        passRef.current.value = passText(t);
+        const tx = textsAt(t, reg);
+        if (nameRef.current) nameRef.current.value = tx.name;
+        emailRef.current.value = tx.email;
+        passRef.current.value = tx.pass;
       }
+      const em = emailRef.current;
       const shake = p.alert > 0.05 && (live || t < 4.4) ? Math.sin(t * 40) * 6 * p.alert : 0;
       em.style.transform = `translateX(${shake}px)`;
       const border = lerpC([229, 229, 229], RED, p.alert);
@@ -334,7 +382,9 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
       domainRef.current.style.filter = `blur(${(6 * (1 - p.alert)).toFixed(2)}px)`;
 
       // Button label and spinner
-      const label = p.label === "checking" ? T.checking : p.label === "welcome" ? T.welcomeName : T.signIn;
+      const idle = reg ? T.create : T.signIn;
+      const done = reg ? T.welcomeNew : T.welcomeName;
+      const label = p.label === "checking" ? T.checking : p.label === "welcome" ? done : idle;
       if (btnTextRef.current.textContent !== label) btnTextRef.current.textContent = label;
       spinRef.current.style.opacity = p.label === "checking" ? 1 : 0;
       spinRef.current.style.transform = `rotate(${p.spin}deg)`;
@@ -345,11 +395,12 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
         cur.style.opacity = 0;
         rip.style.opacity = 0;
       } else {
-        const c = cursorAt(t);
-        cur.style.opacity = t < 11.4 ? 1 : 0;
+        const c = cursorAt(t, reg);
+        cur.style.opacity = t < (reg ? 11.6 : 11.4) ? 1 : 0;
         cur.style.transform = `translate(${c[1] - 4}px, ${c[2] - 2}px)`;
+        const clicks = reg ? CLICKS_REG : CLICKS_LOGIN;
         let rt = -1;
-        for (const k of CLICKS) if (t >= k && t < k + 0.35) rt = k;
+        for (const k of clicks) if (t >= k && t < k + 0.35) rt = k;
         rip.style.opacity = rt >= 0 ? 1 - (t - rt) / 0.35 : 0;
         rip.style.transform = `translate(${c[1] - 20}px, ${c[2] - 20}px) scale(${rt >= 0 ? 0.4 + ((t - rt) / 0.35) * 1.2 : 0.4})`;
       }
@@ -382,7 +433,7 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
     else raf = requestAnimationFrame(frame);
 
     return () => { ro.disconnect(); cancelAnimationFrame(raf); };
-  }, []);
+  }, [mode]);
 
   const fieldStyle = (top) => ({
     position: "absolute", left: 320, top, width: 440, height: 52, boxSizing: "border-box",
@@ -403,7 +454,7 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
         goLive();
       }}
       style={{
-        position: "relative", margin: "0 auto", width: "100%", maxWidth: "min(100%, 80vh)",
+        position: "relative", margin: "0 auto", width: "100%", maxWidth: "min(100%, 96vh)",
         aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 32, background: "#ece7df",
         fontFamily: "Geist, system-ui, sans-serif", userSelect: "none",
       }}
@@ -413,7 +464,7 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
       `}</style>
 
       <div ref={stageRef} style={{ position: "absolute", left: 0, top: 0, width: S, height: S, transformOrigin: "0 0" }}>
-        <div aria-hidden="true" style={{ position: "absolute", left: 250, top: 836, width: 580, height: 36, borderRadius: "50%", background: "radial-gradient(rgba(40,30,20,.25), transparent 70%)" }} />
+        <div aria-hidden="true" style={{ position: "absolute", left: 250, top: L.shadowTop, width: 580, height: 36, borderRadius: "50%", background: "radial-gradient(rgba(40,30,20,.25), transparent 70%)" }} />
 
         {/* Pip */}
         <div ref={pipRef} aria-hidden="true" style={{ position: "absolute", left: PIP.x, top: PIP.y, width: PIP.w, height: PIP.h, transformOrigin: "50% 100%", zIndex: 1 }}>
@@ -439,39 +490,51 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
         </div>
 
         {/* Card */}
-        <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 36, background: "#fff", boxShadow: "0 30px 80px -20px rgba(40,30,20,.35)", zIndex: 2 }} />
+        <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: L.cardH, borderRadius: 36, background: "#fff", boxShadow: "0 30px 80px -20px rgba(40,30,20,.35)", zIndex: 2 }} />
         <div style={{ position: "absolute", left: 320, top: 412, zIndex: 3, fontFamily: "'Geist Mono', monospace", fontSize: 15, letterSpacing: ".14em", textTransform: "uppercase", color: "#7a7a7a" }}>
           {T.quiet}
         </div>
         <div style={{ position: "absolute", left: 320, top: 440, zIndex: 3, fontSize: 40, fontWeight: 600, letterSpacing: "-.02em", color: "#111" }}>
-          {T.welcome}
+          {reg ? T.createTitle : T.welcome}
         </div>
 
-        <label htmlFor="pip-email" style={labelStyle(530)}>{T.email}</label>
+        {reg && (
+          <>
+            <label htmlFor="pip-name" style={labelStyle(L.nameLabel)}>{T.name}</label>
+            <input id="pip-name" ref={nameRef} type="text" autoComplete="name" className="pip-field" style={fieldStyle(L.nameTop)}
+              onFocus={() => { goLive(); uiRef.current.focus = "name"; }}
+              onBlur={() => { uiRef.current.focus = null; }}
+              onChange={(e) => { const ui = uiRef.current; ui.name = e.target.value; ui.keyAt = now(); ui.lastActive = now(); }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }}
+            />
+          </>
+        )}
+
+        <label htmlFor="pip-email" style={labelStyle(reg ? L.emailLabel : L.emailLabel)}>{T.email}</label>
         <input
           id="pip-email"
           ref={emailRef}
           type="email"
           autoComplete="email"
           className="pip-field"
-          style={fieldStyle(EMAIL_Y)}
+          style={fieldStyle(L.emailTop)}
           onFocus={() => { goLive(); uiRef.current.focus = "email"; uiRef.current.emailBad = false; }}
           onBlur={() => { const ui = uiRef.current; ui.focus = null; ui.emailBad = isBadEmail(ui.email); }}
           onChange={(e) => { const ui = uiRef.current; ui.email = e.target.value; ui.keyAt = now(); ui.lastActive = now(); }}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }}
         />
-        <div ref={domainRef} style={{ position: "absolute", left: 320, top: 620, zIndex: 3, fontSize: 14, color: "#d64545", opacity: 0 }}>
+        <div ref={domainRef} style={{ position: "absolute", left: 320, top: L.domainTop, zIndex: 3, fontSize: 14, color: "#d64545", opacity: 0 }}>
           {T.domain}
         </div>
 
-        <label htmlFor="pip-pass" style={labelStyle(636)}>{T.password}</label>
+        <label htmlFor="pip-pass" style={labelStyle(L.passLabel)}>{T.password}</label>
         <input
           id="pip-pass"
           ref={passRef}
           type="password"
-          autoComplete="current-password"
+          autoComplete={reg ? "new-password" : "current-password"}
           className="pip-field"
-          style={fieldStyle(PASS_Y)}
+          style={fieldStyle(L.passTop)}
           onFocus={() => { goLive(); uiRef.current.focus = "password"; }}
           onBlur={() => { uiRef.current.focus = null; }}
           onChange={() => { uiRef.current.keyAt = now(); uiRef.current.lastActive = now(); }}
@@ -485,24 +548,20 @@ export default function PipLogin({ onSubmit, submitting = false, error = "" }) {
           onPointerLeave={() => { uiRef.current.hover = false; }}
           onPointerDown={() => { uiRef.current.clickedAt = now(); }}
           style={{
-            position: "absolute", left: 320, top: BTN_Y, width: 440, height: 56, borderRadius: 16,
+            position: "absolute", left: 320, top: L.btnTop, width: 440, height: 56, borderRadius: 16,
             background: "#000", color: "#fff", border: 0, fontSize: 18, fontWeight: 600, zIndex: 3,
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
           }}
         >
           <span ref={spinRef} style={{ width: 18, height: 18, borderRadius: "50%", border: "3px solid rgba(255,255,255,.35)", borderTopColor: "#fff", opacity: 0 }} />
-          <span ref={btnTextRef}>{T.signIn}</span>
+          <span ref={btnTextRef}>{reg ? T.create : T.signIn}</span>
         </button>
-
-        {error && (
-          <p role="alert" style={{ position: "absolute", left: 320, top: 816, zIndex: 3, margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
-        )}
 
         {/* Hands on the rim */}
         <div ref={handLRef} aria-hidden="true" style={handStyle} />
         <div ref={handRRef} aria-hidden="true" style={handStyle} />
 
-        {/* Visitor-facing cursor and click ripple (loop only) */}
+        {/* Cursor and click ripple (shown during the loop only) */}
         <div ref={rippleRef} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: 40, height: 40, borderRadius: "50%", border: "3px solid rgba(0,0,0,.45)", opacity: 0, zIndex: 9, pointerEvents: "none" }} />
         <svg ref={cursorRef} aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" style={{ position: "absolute", left: 0, top: 0, zIndex: 10, pointerEvents: "none", opacity: 0 }}>
           <path d="M4 2v18l5-5 4 8 3-1.5-4-7.5h7z" fill="#111" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />

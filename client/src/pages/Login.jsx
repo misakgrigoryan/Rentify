@@ -25,8 +25,9 @@ export default function Login() {
   }
 
   return (
-    <section className="mx-auto w-full px-4 py-8">
-      <PipLogin onSubmit={onSubmit} submitting={submitting} error={error} />
+    <section className="mx-auto w-full px-4 py-6">
+      <PipLogin mode="login" onSubmit={onSubmit} submitting={submitting} />
+      {error && <p role="alert" className="mx-auto mt-4 max-w-md rounded-2xl bg-danger/10 p-3 text-center text-sm text-danger">{error}</p>}
       <p className="mt-6 text-center text-sm text-muted">
         {t("auth.noAccount")}{" "}
         <Link to="/register" className="font-semibold text-primary hover:underline">{t("auth.signUp")}</Link>
