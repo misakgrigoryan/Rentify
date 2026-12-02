@@ -65,7 +65,7 @@ export default function NotificationBell() {
                     </Link>
                   )}
                   {summary.pendingRequests > 0 && (
-                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-3 hover:bg-bg">
+                    <Link to="/dashboard?tab=requests" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-3 hover:bg-bg">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/25 text-warning"><ClipboardList size={16} /></span>
                       <span className="flex-1 text-sm font-semibold">{t("notif.requests")}</span>
                       <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-text">{summary.pendingRequests}</span>

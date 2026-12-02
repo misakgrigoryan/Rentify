@@ -24,7 +24,7 @@ export async function sendMail(to, subject, html) {
 export function bookingRequestEmail(ownerName, listingTitle, renterName, start, end) {
   return `<p>Hi ${ownerName},</p>
     <p><b>${renterName}</b> asked to rent <b>${listingTitle}</b> from ${start} to ${end}.</p>
-    <p>Open your Rentify dashboard to accept or reject the request.</p>`;
+    <p><a href="https://rentify-jet.vercel.app/dashboard?tab=requests">Open your requests</a> to accept or reject it.</p>`;
 }
 
 export function bookingDecisionEmail(renterName, listingTitle, status) {

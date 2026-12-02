@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { Pencil, Trash2, MapPin, Calendar } from "lucide-react";
@@ -29,7 +29,14 @@ const barColors = {
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
-  const [tab, setTab] = useState("mine");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(TABS.includes(params.get("tab")) ? params.get("tab") : "mine");
+
+  // Follow the URL when it changes while the page is already open
+  useEffect(() => {
+    const requested = params.get("tab");
+    if (TABS.includes(requested)) setTab(requested);
+  }, [params]);
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
