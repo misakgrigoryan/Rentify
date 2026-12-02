@@ -2,22 +2,23 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-// Smooth, momentum-based page scrolling for the whole site.
-// Skipped for users who ask for reduced motion, and on touch screens,
-// where the phone's own scrolling already feels smooth.
+// Smooth, momentum-based page scrolling, tuned to feel like lenis.dev.
+// Turned off only for users who ask for reduced motion.
 export default function SmoothScroll({ children }) {
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const touch = window.matchMedia("(pointer: coarse)").matches;
-    if (reduce || touch) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.085,            // how softly it catches up (lower = smoother, longer glide)
+      wheelMultiplier: 1,
+      touchMultiplier: 1.4,
       smoothWheel: true,
-      // Anything marked data-lenis-prevent keeps its own scrolling (the age wheel, for example)
+      syncTouch: false,
+      // The age wheel and any other element with data-lenis-prevent keep their own scrolling
       prevent: (node) => node.closest?.("[data-lenis-prevent]") !== null,
     });
+
+    window.lenis = lenis; // lets you test in the console: lenis.scrollTo(0)
 
     let raf = 0;
     const loop = (time) => {
@@ -29,6 +30,7 @@ export default function SmoothScroll({ children }) {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      delete window.lenis;
     };
   }, []);
 
