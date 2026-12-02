@@ -233,11 +233,11 @@ export default function AgeWheel({
           onPointerUp={onBarUp}
           onPointerCancel={onBarUp}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-3 left-2 top-3 z-10 w-2.5 cursor-pointer rounded-full bg-border"
+          className="absolute bottom-3 right-2 top-3 z-10 w-2.5 cursor-pointer rounded-full bg-border"
         >
           <motion.div
             style={{ top: thumbTop, height: THUMB }}
-            className="absolute -left-1 w-4 rounded-full bg-teal shadow-md"
+            className="absolute -right-1 w-4 rounded-full bg-teal shadow-md"
           />
         </div>
       </motion.div>
