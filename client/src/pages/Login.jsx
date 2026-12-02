@@ -25,7 +25,7 @@ export default function Login() {
   }
 
   const extra = error ? (
-    <div style={{ position: "absolute", left: 320, top: 820, width: 440, zIndex: 3 }}>
+    <div style={{ position: "absolute", left: 320, top: 868, width: 440, zIndex: 3 }}>
       <p role="alert" style={{ margin: 0, fontSize: 14, color: "#c53030" }}>{error}</p>
     </div>
   ) : null;

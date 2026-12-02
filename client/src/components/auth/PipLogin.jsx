@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "@fontsource/geist/400.css";
 import "@fontsource/geist/600.css";
@@ -17,8 +17,8 @@ const NAME = "Mila", A = "mila@quelm", B = ".so", PASS = "mila2026";
 const REG_DY = 80;
 
 const LAYOUT = {
-  login: { H: 1080, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752 },
-  register: { H: 1580, cardH: 1120, shadowTop: 1520, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 1420 },
+  login: { H: 1080, cardH: 470, shadowTop: 836, emailLabel: 530, emailTop: 560, domainTop: 620, passLabel: 636, passTop: 668, btnTop: 752, msgTop: 822 },
+  register: { H: 1580, cardH: 1120, shadowTop: 1520, nameLabel: 530, nameTop: 560, emailLabel: 614, emailTop: 640, domainTop: 698, passLabel: 716, passTop: 748, btnTop: 1420, msgTop: 1486 },
 };
 
 const CUR = [
@@ -37,9 +37,9 @@ const RED = [255, 88, 88];
 const GREEN = [120, 235, 160];
 
 const STR = {
-  en: { quiet: "Quiet spaces", welcome: "Welcome back", createTitle: "Create account", email: "Email", name: "Name", password: "Password", signIn: "Sign in", create: "Create account", checking: "Checking", domain: "Add the domain", welcomeName: "Welcome back, Mila", welcomeNew: "Welcome, Mila" },
-  hy: { quiet: "Հանգիստ տարածքներ", welcome: "Բարի վերադարձ", createTitle: "Ստեղծել հաշիվ", email: "Էլ. փոստ", name: "Անուն", password: "Գաղտնաբառ", signIn: "Մուտք", create: "Ստեղծել հաշիվ", checking: "Ստուգում", domain: "Ավելացրեք դոմենը", welcomeName: "Բարի վերադարձ, Միլա", welcomeNew: "Բարի գալուստ, Միլա" },
-  ru: { quiet: "Тихие пространства", welcome: "С возвращением", createTitle: "Создать аккаунт", email: "Эл. почта", name: "Имя", password: "Пароль", signIn: "Войти", create: "Создать аккаунт", checking: "Проверка", domain: "Добавьте домен", welcomeName: "С возвращением, Мила", welcomeNew: "Добро пожаловать, Мила" },
+  en: { fillName: "Please enter your name", fillEmail: "Please enter your email", fillPassword: "Please enter your password", quiet: "Quiet spaces", welcome: "Welcome back", createTitle: "Create account", email: "Email", name: "Name", password: "Password", signIn: "Sign in", create: "Create account", checking: "Checking", domain: "Add the domain", welcomeName: "Welcome back, Mila", welcomeNew: "Welcome, Mila" },
+  hy: { fillName: "Խնդրում ենք գրել ձեր անունը", fillEmail: "Խնդրում ենք գրել ձեր էլ. փոստը", fillPassword: "Խնդրում ենք գրել ձեր գաղտնաբառը", quiet: "Հանգիստ տարածքներ", welcome: "Բարի վերադարձ", createTitle: "Ստեղծել հաշիվ", email: "Էլ. փոստ", name: "Անուն", password: "Գաղտնաբառ", signIn: "Մուտք", create: "Ստեղծել հաշիվ", checking: "Ստուգում", domain: "Ավելացրեք դոմենը", welcomeName: "Բարի վերադարձ, Միլա", welcomeNew: "Բարի գալուստ, Միլա" },
+  ru: { fillName: "Пожалуйста, введите имя", fillEmail: "Пожалуйста, введите эл. почту", fillPassword: "Пожалуйста, введите пароль", quiet: "Тихие пространства", welcome: "С возвращением", createTitle: "Создать аккаунт", email: "Эл. почта", name: "Имя", password: "Пароль", signIn: "Войти", create: "Создать аккаунт", checking: "Проверка", domain: "Добавьте домен", welcomeName: "С возвращением, Мила", welcomeNew: "Добро пожаловать, Мила" },
 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -262,6 +262,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
   const reg = mode === "register";
   const L = reg ? LAYOUT.register : LAYOUT.login;
   const H = L.H;
+  const [msg, setMsg] = useState("");
 
   const wrapRef = useRef(null), stageRef = useRef(null), pipRef = useRef(null);
   const ballRef = useRef(null), earLRef = useRef(null), earRRef = useRef(null);
@@ -280,6 +281,7 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
   uiRef.current.submitting = submitting;
 
   function goLive() {
+    setMsg("");
     const ui = uiRef.current;
     if (!ui.live) {
       ui.live = true;
@@ -299,12 +301,15 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
 
   function submit() {
     const ui = uiRef.current;
+    const TT = propsRef.current.T;
     const name = (nameRef.current?.value || "").trim();
     const email = (emailRef.current.value || "").trim();
     const password = passRef.current.value || "";
-    if (reg && !name) return;
-    if (!email || !password) return;
-    if (isBadEmail(email)) { ui.emailBad = true; return; }
+    if (reg && !name) { setMsg(TT.fillName); return; }
+    if (!email) { setMsg(TT.fillEmail); return; }
+    if (isBadEmail(email)) { ui.emailBad = true; setMsg(""); return; }
+    if (!password) { setMsg(TT.fillPassword); return; }
+    setMsg("");
     propsRef.current.onSubmit({ name, email, password });
   }
 
@@ -551,6 +556,9 @@ export default function PipLogin({ mode = "login", onSubmit, submitting = false,
           <span ref={btnTextRef}>{reg ? T.create : T.signIn}</span>
         </button>
 
+        {msg && (
+          <p role="alert" style={{ position: "absolute", left: 320, top: L.msgTop, width: 440, zIndex: 3, margin: 0, fontSize: 14, fontWeight: 600, color: "#c53030" }}>{msg}</p>
+        )}
         {/* Extra fields and messages, drawn inside the same stage */}
         {extra}
 
