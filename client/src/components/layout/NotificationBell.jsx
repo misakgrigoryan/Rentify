@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ClipboardList, MessageCircle } from "lucide-react";
 import api from "../../lib/api.js";
 
-// Bell with a count badge. Refreshes every 30 seconds while the user is logged in.
+// Bell with a count badge. Refreshes every 30 seconds, and right away when the
+// Dashboard or Messages page reports that something was read.
 export default function NotificationBell() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -20,7 +21,12 @@ export default function NotificationBell() {
     }
     load();
     const timer = setInterval(load, 30000);
-    return () => { cancelled = true; clearInterval(timer); };
+    window.addEventListener("rentify:notifications", load);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener("rentify:notifications", load);
+    };
   }, []);
 
   const total = summary.unreadMessages + summary.pendingRequests;
@@ -31,9 +37,9 @@ export default function NotificationBell() {
         whileTap={{ scale: 0.9 }}
         onClick={() => setOpen((o) => !o)}
         aria-label={t("nav.notifications")}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full bg-bg text-primary ring-1 ring-border"
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-bg text-primary ring-1 ring-border"
       >
-        <Bell size={18} />
+        <Bell size={18} aria-hidden="true" />
         {total > 0 && (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white ring-2 ring-surface">
             {total > 99 ? "99+" : total}
@@ -59,14 +65,14 @@ export default function NotificationBell() {
                 <>
                   {summary.unreadMessages > 0 && (
                     <Link to="/messages" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-3 hover:bg-bg">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle size={16} /></span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle size={16} aria-hidden="true" /></span>
                       <span className="flex-1 text-sm font-semibold">{t("notif.messages")}</span>
                       <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">{summary.unreadMessages}</span>
                     </Link>
                   )}
                   {summary.pendingRequests > 0 && (
                     <Link to="/dashboard?tab=requests" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-3 hover:bg-bg">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/25 text-warning"><ClipboardList size={16} /></span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/25 text-warning"><ClipboardList size={16} aria-hidden="true" /></span>
                       <span className="flex-1 text-sm font-semibold">{t("notif.requests")}</span>
                       <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-text">{summary.pendingRequests}</span>
                     </Link>

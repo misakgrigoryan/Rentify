@@ -41,6 +41,7 @@ enum BookingStatus {
 }
 
 model User {
+  requestsSeenAt DateTime?
   id           Int      @id @default(autoincrement())
   email        String   @unique
   passwordHash String

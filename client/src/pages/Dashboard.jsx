@@ -37,6 +37,14 @@ export default function Dashboard() {
     const requested = params.get("tab");
     if (TABS.includes(requested)) setTab(requested);
   }, [params]);
+
+  // Opening the Requests tab marks requests as seen, so the bell badge clears
+  useEffect(() => {
+    if (tab !== "requests" || !user) return;
+    api.post("/notifications/seen-requests")
+      .then(() => window.dispatchEvent(new Event("rentify:notifications")))
+      .catch(() => {});
+  }, [tab, user]);
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
