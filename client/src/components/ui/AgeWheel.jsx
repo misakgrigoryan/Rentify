@@ -190,6 +190,7 @@ export default function AgeWheel({
       <span className="text-sm font-semibold">{label}</span>
       <motion.div
         ref={containerRef}
+        data-lenis-prevent
         role="spinbutton"
         tabIndex={0}
         aria-label={label}
