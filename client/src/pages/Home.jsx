@@ -95,7 +95,7 @@ export default function Home() {
               <Reveal key={c} delay={i * 0.06} className="h-full">
                 <Link
                   to="/products"
-                  className="group flex h-full min-h-[220px] flex-col justify-between bg-surface p-7 transition-colors duration-500 hover:bg-text hover:text-bg"
+                  className="group flex h-full min-h-[220px] flex-col justify-between bg-surface p-7 transition-colors duration-500 hover:bg-accent hover:text-white"
                 >
                   <Icon size={28} aria-hidden="true" />
                   <span className="text-xl font-medium tracking-tight">{t(`categories.${c}`)}</span>
@@ -141,7 +141,7 @@ export default function Home() {
           {steps.map((step, i) => (
             <Reveal key={step} delay={i * 0.12} className="h-full">
               <div className="flex h-full min-h-[240px] flex-col justify-between bg-surface p-8">
-                <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                <span className="font-mono text-sm text-accent">0{i + 1}</span>
                 <p className="mt-16 text-2xl font-medium leading-snug tracking-tight">{step}</p>
               </div>
             </Reveal>
@@ -152,10 +152,10 @@ export default function Home() {
       {/* Closing call to action */}
       <section className="mx-auto max-w-6xl px-5 pb-28">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-text px-8 py-16 text-center text-bg md:px-16 md:py-24">
+          <div className="relative overflow-hidden rounded-[2rem] bg-accent px-8 py-16 text-center text-white md:px-16 md:py-24">
             <h2 className="text-4xl font-medium tracking-[-0.035em] md:text-6xl">{t("home.listItem")}</h2>
             <div className="mt-10 flex justify-center">
-              <Link to="/listings/new" className="inline-flex h-12 items-center gap-2 rounded-full bg-bg px-6 font-medium text-text transition-transform duration-300 hover:scale-[1.02]">
+              <Link to="/listings/new" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-medium text-accent transition-transform duration-300 hover:scale-[1.02]">
                 <Plus size={16} aria-hidden="true" /> {t("home.listItem")}
               </Link>
             </div>

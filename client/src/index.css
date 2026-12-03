@@ -9,8 +9,8 @@
   --color-muted: #6e6e6a;
   --color-border: #e6e6e2;
   --color-primary: #111111;
-  --color-primary-hover: #333333;
-  --color-accent: #111111;
+  --color-primary-hover: #e5484d;
+  --color-accent: #e5484d;
   --color-success: #2f7d4f;
   --color-warning: #b87412;
   --color-danger: #b93232;
@@ -26,7 +26,7 @@
   --color-muted: #9a9a96;
   --color-border: #262626;
   --color-primary: #f2f2f0;
-  --color-primary-hover: #d9d9d6;
+  --color-primary-hover: #ff6369;
   --color-accent: #f2f2f0;
   --color-success: #6fbf88;
   --color-warning: #e7a94a;
@@ -59,7 +59,7 @@ h1, h2, h3 {
 ::-webkit-scrollbar-track { background: var(--color-bg); }
 
 :focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 6px;
 }
