@@ -3,13 +3,13 @@ import { Ban, CheckCircle2, Clock, Hourglass, PlayCircle, XCircle } from "lucide
 
 // Each status gets its own color and icon, so it reads at a glance
 const STYLES = {
- PENDING: { cls: "bg-accent/25 text-warning", Icon: Hourglass },
- APPROVED: { cls: "bg-success/15 text-success", Icon: CheckCircle2 },
- REJECTED: { cls: "bg-danger/15 text-danger", Icon: XCircle },
- ACCEPTED: { cls: "bg-info/15 text-info", Icon: Clock },
- ACTIVE: { cls: "bg-info/15 text-info", Icon: PlayCircle },
- COMPLETED: { cls: "bg-success/15 text-success", Icon: CheckCircle2 },
- CANCELLED: { cls: "bg-border text-muted", Icon: Ban },
+  PENDING: { cls: "bg-accent/25 text-warning", Icon: Hourglass },
+  APPROVED: { cls: "bg-success/15 text-success", Icon: CheckCircle2 },
+  REJECTED: { cls: "bg-danger/15 text-danger", Icon: XCircle },
+  ACCEPTED: { cls: "bg-info/15 text-info", Icon: Clock },
+  ACTIVE: { cls: "bg-info/15 text-info", Icon: PlayCircle },
+  COMPLETED: { cls: "bg-success/15 text-success", Icon: CheckCircle2 },
+  CANCELLED: { cls: "bg-border text-muted", Icon: Ban },
 };
 
 export default function StatusBadge({ status }) {

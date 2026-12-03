@@ -15,7 +15,7 @@ export default function FavoriteButton({ listingId, inline = false }) {
 
   useEffect(() => {
     if (!user) return;
- api.get("/favorites/ids")
+    api.get("/favorites/ids")
       .then((res) => setSaved(res.data.ids.includes(listingId)))
       .catch(() => setSaved(false));
   }, [user, listingId]);
@@ -24,7 +24,7 @@ export default function FavoriteButton({ listingId, inline = false }) {
     e.preventDefault();
     e.stopPropagation();
     if (!user) {
- navigate("/login");
+      navigate("/login");
       return;
     }
     const next = !saved;
@@ -38,19 +38,19 @@ export default function FavoriteButton({ listingId, inline = false }) {
   }
 
   const position = inline
- ? "mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 ring-border"
- : "absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full shadow-md";
+    ? "mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 ring-border"
+    : "absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full shadow-md";
 
   return (
     <motion.button
- type="button"
+      type="button"
       whileTap={{ scale: 0.85 }}
       onClick={toggle}
- aria-label={saved ? t("favorites.saved") : t("favorites.save")}
- className={`${position} ${saved ? "bg-danger text-bg" : "bg-surface text-danger"}`}
+      aria-label={saved ? t("favorites.saved") : t("favorites.save")}
+      className={`${position} ${saved ? "bg-danger text-bg" : "bg-surface text-danger"}`}
     >
- <Heart size={inline ? 16 : 18} fill={saved ? "currentColor" : "none"} />
- {inline && (saved ? t("favorites.saved") : t("favorites.save"))}
+      <Heart size={inline ? 16 : 18} fill={saved ? "currentColor" : "none"} />
+      {inline && (saved ? t("favorites.saved") : t("favorites.save"))}
     </motion.button>
   );
 }

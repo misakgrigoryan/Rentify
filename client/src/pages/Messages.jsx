@@ -9,46 +9,46 @@ import useAuth from "../hooks/useAuth.js";
 import api from "../lib/api.js";
 
 const GRADIENTS = [
- " ",
- " to-zinc-800",
- " to-zinc-900",
- " to-zinc-700",
+  "from-primary to-[#8f3b25]",
+  "from-zinc-500 to-zinc-800",
+  "from-zinc-600 to-zinc-900",
+  "from-zinc-400 to-zinc-700",
 ];
 
 // Round photo, or the first letter on a colored circle when there is no photo
 function Avatar({ user, size = "h-11 w-11", text = "text-base" }) {
- const letter = (user?.name || "?").trim().charAt(0).toUpperCase();
+  const letter = (user?.name || "?").trim().charAt(0).toUpperCase();
   const g = GRADIENTS[(user?.id || 0) % GRADIENTS.length];
   if (user?.avatarUrl) {
     return <img src={user.avatarUrl} alt={user.name} className={`${size} shrink-0 rounded-full object-cover ring-2 ring-surface`} />;
   }
   return (
-    <span className={`${size} ${text} flex shrink-0 items-center justify-center rounded-full bg-accent`}>
+    <span className={`${size} ${text} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${g} font-extrabold text-bg ring-2 ring-surface`}>
       {letter}
     </span>
   );
 }
 
 function timeOf(date) {
- return new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 export default function Messages() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const [params] = useSearchParams();
- const withId = params.get("with") ? Number(params.get("with")) : null;
- const urlListingId = params.get("listing") ? Number(params.get("listing")) : null;
+  const withId = params.get("with") ? Number(params.get("with")) : null;
+  const urlListingId = params.get("listing") ? Number(params.get("listing")) : null;
 
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
- const [text, setText] = useState("");
- const [error, setError] = useState("");
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
   const listRef = useRef(null);
 
   function loadConversations() {
- api.get("/messages/conversations")
+    api.get("/messages/conversations")
       .then((r) => setConversations(r.data.conversations))
       .catch(() => {});
   }
@@ -74,7 +74,7 @@ export default function Messages() {
     if (!active) return;
     let cancelled = false;
     function load() {
- const q = active.listingId ? `?listingId=${active.listingId}` : "";
+      const q = active.listingId ? `?listingId=${active.listingId}` : "";
       api.get(`/messages/with/${active.partnerId}${q}`)
         .then((r) => {
           if (cancelled) return;
@@ -95,7 +95,7 @@ export default function Messages() {
   }, [messages.length, active]);
 
   function openConversation(c) {
- setError("");
+    setError("");
     setActive({
       partnerId: c.partner.id,
       listingId: c.listingId,
@@ -112,43 +112,43 @@ export default function Messages() {
     e?.preventDefault();
     const body = text.trim();
     if (!body || !active) return;
- setError("");
+    setError("");
     try {
- const res = await api.post("/messages", {
+      const res = await api.post("/messages", {
         receiverId: active.partnerId,
         listingId: active.listingId,
         body,
       });
       setMessages((m) => [...m, res.data.message]);
- setText("");
+      setText("");
       loadConversations();
     } catch (err) {
- setError(err.response?.data?.message || t("messages.sendError"));
+      setError(err.response?.data?.message || t("messages.sendError"));
     }
   }
 
   function onKeyDown(e) {
- if (e.key === "Enter" && !e.shiftKey) send(e);
+    if (e.key === "Enter" && !e.shiftKey) send(e);
   }
 
- if (loading) return <PageShell title={t("messages.title")}><p className="text-muted">{t("common.loading")}</p></PageShell>;
+  if (loading) return <PageShell title={t("messages.title")}><p className="text-muted">{t("common.loading")}</p></PageShell>;
   if (!user) {
     return (
- <PageShell title={t("messages.title")}>
- <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("messages.loginPrompt")}</p>
+      <PageShell title={t("messages.title")}>
+        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("messages.loginPrompt")}</p>
       </PageShell>
     );
   }
 
   return (
- <PageShell title={t("messages.title")} subtitle={t("messages.subtitle")}>
- <div className="grid h-[72vh] min-h-[440px] overflow-hidden rounded-[2rem] bg-surface shadow-sm ring-1 ring-border md:grid-cols-[320px_1fr]">
+    <PageShell title={t("messages.title")} subtitle={t("messages.subtitle")}>
+      <div className="grid h-[72vh] min-h-[440px] overflow-hidden rounded-[2rem] bg-surface shadow-2xl shadow-primary/10 ring-1 ring-border md:grid-cols-[320px_1fr]">
 
         {/* Conversation list */}
- <aside className="flex min-h-0 flex-col border-b border-border bg-bg/60 md:border-b-0 md:border-r">
- <div className="flex-1 overflow-y-auto p-2">
+        <aside className="flex min-h-0 flex-col border-b border-border bg-bg/60 md:border-b-0 md:border-r">
+          <div className="flex-1 overflow-y-auto p-2">
             {conversations.length === 0 ? (
- <div className="p-3"><EmptyState icon={MessageCircle} title={t("messages.noConversations")} compact /></div>
+              <div className="p-3"><EmptyState icon={MessageCircle} title={t("messages.noConversations")} compact /></div>
             ) : (
               conversations.map((c, i) => {
                 const isActive = active && active.partnerId === c.partner.id && active.listingId === c.listingId;
@@ -159,23 +159,23 @@ export default function Messages() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.03 }}
                     onClick={() => openConversation(c)}
- className={`mb-1 flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${isActive ? "bg-surface shadow-sm ring-1 ring-primary/30" : "hover:bg-surface/70"}`}
+                    className={`mb-1 flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${isActive ? "bg-surface shadow-sm ring-1 ring-primary/30" : "hover:bg-surface/70"}`}
                   >
                     <Avatar user={c.partner} />
- <span className="min-w-0 flex-1">
- <span className="flex items-center justify-between gap-2">
- <span className="truncate font-bold">{c.partner.name}</span>
- <span className="shrink-0 text-[11px] text-muted">{timeOf(c.lastAt)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate font-bold">{c.partner.name}</span>
+                        <span className="shrink-0 text-[11px] text-muted">{timeOf(c.lastAt)}</span>
                       </span>
                       {c.listing && (
- <span className="mt-0.5 flex items-center gap-1 truncate text-xs font-semibold text-primary">
+                        <span className="mt-0.5 flex items-center gap-1 truncate text-xs font-semibold text-primary">
                           <Package size={11} /> {c.listing.title}
                         </span>
                       )}
- <span className="mt-0.5 flex items-center justify-between gap-2">
- <span className="truncate text-sm text-muted">{c.lastMessage}</span>
+                      <span className="mt-0.5 flex items-center justify-between gap-2">
+                        <span className="truncate text-sm text-muted">{c.lastMessage}</span>
                         {c.unread > 0 && (
- <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-bg">{c.unread}</span>
+                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-bg">{c.unread}</span>
                         )}
                       </span>
                     </span>
@@ -187,28 +187,28 @@ export default function Messages() {
         </aside>
 
         {/* Chat window */}
- <div className="flex min-h-0 flex-col bg-accent">
+        <div className="flex min-h-0 flex-col bg-gradient-to-b from-surface to-bg">
           {!active ? (
- <div className="flex flex-1 items-center justify-center p-6"><EmptyState icon={MessageCircle} title={t("messages.selectConversation")} /></div>
+            <div className="flex flex-1 items-center justify-center p-6"><EmptyState icon={MessageCircle} title={t("messages.selectConversation")} /></div>
           ) : (
             <>
- <header className="flex items-center gap-3 border-b border-border bg-surface/80 px-5 py-3 ">
- <Link to={`/owners/${active.partnerId}`} title={t("messages.viewProfile")} className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 pr-3 transition hover:bg-bg">
- <Avatar user={{ id: active.partnerId, name: active.name, avatarUrl: active.avatarUrl }} size="h-10 w-10" text="text-sm" />
- <div className="min-w-0">
- <p className="truncate font-bold group-hover:text-primary">{active.name}</p>
+              <header className="flex items-center gap-3 border-b border-border bg-surface/80 px-5 py-3 backdrop-blur">
+                <Link to={`/owners/${active.partnerId}`} title={t("messages.viewProfile")} className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 pr-3 transition hover:bg-bg">
+                  <Avatar user={{ id: active.partnerId, name: active.name, avatarUrl: active.avatarUrl }} size="h-10 w-10" text="text-sm" />
+                  <div className="min-w-0">
+                    <p className="truncate font-bold group-hover:text-primary">{active.name}</p>
                     {active.listingTitle && (
- <p className="flex items-center gap-1 truncate text-xs font-semibold text-primary">
- <Package size={11} /> {t("messages.aboutListing")}: {active.listingTitle}
+                      <p className="flex items-center gap-1 truncate text-xs font-semibold text-primary">
+                        <Package size={11} /> {t("messages.aboutListing")}: {active.listingTitle}
                       </p>
                     )}
                   </div>
                 </Link>
               </header>
 
- <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto px-5 py-4">
+              <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto px-5 py-4">
                 {messages.length === 0 && (
- <p className="m-auto text-sm text-muted">{t("messages.noMessages")}</p>
+                  <p className="m-auto text-sm text-muted">{t("messages.noMessages")}</p>
                 )}
                 <AnimatePresence initial={false}>
                   {messages.map((m) => {
@@ -219,19 +219,19 @@ export default function Messages() {
                         key={m.id}
                         initial={{ opacity: 0, y: 10, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
- transition={{ type: "spring", stiffness: 260, damping: 22 }}
- className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}
+                        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                        className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}
                       >
- {!mine && <Avatar user={partner} size="h-7 w-7" text="text-[11px]" />}
+                        {!mine && <Avatar user={partner} size="h-7 w-7" text="text-[11px]" />}
                         <div
                           className={`max-w-[72%] px-4 py-2.5 text-sm shadow-sm ${
                             mine
- ? "rounded-2xl rounded-br-md bg-primary text-bg"
- : "rounded-2xl rounded-bl-md bg-surface text-text ring-1 ring-border"
+                              ? "rounded-2xl rounded-br-md bg-primary text-bg"
+                              : "rounded-2xl rounded-bl-md bg-surface text-text ring-1 ring-border"
                           }`}
                         >
- <p className="whitespace-pre-wrap break-words leading-relaxed">{m.body}</p>
- <p className={`mt-1 text-right text-[10px] ${mine ? "text-bg/70" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
+                          <p className="whitespace-pre-wrap break-words leading-relaxed">{m.body}</p>
+                          <p className={`mt-1 text-right text-[10px] ${mine ? "text-bg/70" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
                         </div>
                       </motion.div>
                     );
@@ -239,23 +239,23 @@ export default function Messages() {
                 </AnimatePresence>
               </div>
 
- {error && <p className="mx-5 mb-2 rounded-2xl bg-danger/10 p-2 text-sm text-danger">{error}</p>}
+              {error && <p className="mx-5 mb-2 rounded-2xl bg-danger/10 p-2 text-sm text-danger">{error}</p>}
 
- <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-surface p-3">
+              <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-surface p-3">
                 <input
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={onKeyDown}
                   maxLength={1000}
- placeholder={t("messages.placeholder")}
- className="h-11 flex-1 rounded-full border-2 border-border bg-bg px-5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
+                  placeholder={t("messages.placeholder")}
+                  className="h-11 flex-1 rounded-full border-2 border-border bg-bg px-5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
                 <motion.button
- type="submit"
+                  type="submit"
                   whileTap={{ scale: 0.9 }}
                   disabled={!text.trim()}
- className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg shadow-sm transition disabled:opacity-40"
- aria-label={t("messages.send")}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg shadow-lg shadow-primary/30 transition disabled:opacity-40"
+                  aria-label={t("messages.send")}
                 >
                   <Send size={17} />
                 </motion.button>
