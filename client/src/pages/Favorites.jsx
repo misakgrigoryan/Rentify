@@ -13,37 +13,37 @@ export default function Favorites() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const [items, setItems] = useState([]);
-  const [status, setStatus] = useState("loading");
+ const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     if (!user) return;
-    api.get("/favorites")
-      .then((res) => { setItems(res.data.listings); setStatus("ready"); })
-      .catch(() => setStatus("error"));
+ api.get("/favorites")
+ .then((res) => { setItems(res.data.listings); setStatus("ready"); })
+ .catch(() => setStatus("error"));
   }, [user]);
 
-  if (loading) return <PageShell title={t("favorites.title")}><p className="text-muted">{t("common.loading")}</p></PageShell>;
+ if (loading) return <PageShell title={t("favorites.title")}><p className="text-muted">{t("common.loading")}</p></PageShell>;
   if (!user) {
     return (
-      <PageShell title={t("favorites.title")}>
-        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("favorites.loginPrompt")}</p>
+ <PageShell title={t("favorites.title")}>
+ <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("favorites.loginPrompt")}</p>
       </PageShell>
     );
   }
 
   return (
-    <PageShell title={t("favorites.title")}>
-      {status === "loading" ? (
-        <p className="text-muted">{t("common.loading")}</p>
-      ) : status === "error" ? (
-        <p className="text-danger">{t("dashboard.loadError")}</p>
+ <PageShell title={t("favorites.title")}>
+ {status === "loading" ? (
+ <p className="text-muted">{t("common.loading")}</p>
+ ) : status === "error" ? (
+ <p className="text-danger">{t("dashboard.loadError")}</p>
       ) : items.length === 0 ? (
-        <EmptyState icon={Heart} title={t("favorites.empty")}>
-          <p className="mb-5">{t("favorites.emptyHint")}</p>
-          <Link to="/products"><Button>{t("home.browseItems")}</Button></Link>
+ <EmptyState icon={Heart} title={t("favorites.empty")}>
+ <p className="mb-5">{t("favorites.emptyHint")}</p>
+ <Link to="/products"><Button>{t("home.browseItems")}</Button></Link>
         </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((listing, i) => (
             <ListingCard key={listing.id} listing={listing} index={i} />
           ))}

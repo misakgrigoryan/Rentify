@@ -11,23 +11,23 @@ export default function Layout() {
   const location = useLocation();
   const { t } = useTranslation();
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-bg text-text">
+ <MotionConfig reducedMotion="user">
+ <div className="flex min-h-screen flex-col bg-bg text-text">
         <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-bg"
+ href="#main"
+ className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-bg"
         >
-          {t("a11y.skip")}
+ {t("a11y.skip")}
         </a>
         <Navbar />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-          <AnimatePresence mode="wait">
+ <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+ <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
+ transition={{ duration: 0.35, ease: "easeOut" }}
             >
               <Outlet />
             </motion.div>

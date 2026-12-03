@@ -12,7 +12,7 @@ export default function Testimonials() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    api.get("/testimonials")
+ api.get("/testimonials")
       .then((res) => setReviews(res.data.reviews))
       .catch(() => setReviews([]));
   }, []);
@@ -29,37 +29,37 @@ export default function Testimonials() {
   const go = (dir) => setIndex((i) => (i + dir + reviews.length) % reviews.length);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-border/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-text">
+ <section className="mx-auto max-w-6xl px-4 pt-16">
+ <span className="inline-flex items-center gap-1.5 rounded-full bg-border/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-text">
         <Star size={12} /> Reviews
       </span>
-      <div className="relative mt-6 overflow-hidden rounded-3xl bg-primary p-8 text-bg shadow-xl md:p-12">
-        <Quote size={56} className="absolute right-6 top-6 text-bg/15" />
-        <AnimatePresence mode="wait">
+ <div className="relative mt-6 overflow-hidden rounded-3xl bg-primary p-8 text-bg shadow-xl md:p-12">
+ <Quote size={56} className="absolute right-6 top-6 text-bg/15" />
+ <AnimatePresence mode="wait">
           <motion.div
             key={r.id}
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
             transition={{ duration: 0.4 }}
-            className="max-w-2xl"
+ className="max-w-2xl"
           >
-            <p className="flex gap-1 text-accent">
-              {Array.from({ length: r.rating }).map((_, i) => <Star key={i} size={18} fill="currentColor" />)}
+ <p className="flex gap-1 text-accent">
+ {Array.from({ length: r.rating }).map((_, i) => <Star key={i} size={18} fill="currentColor" />)}
             </p>
-            <p className="mt-4 text-xl font-semibold leading-relaxed md:text-2xl">“{r.comment}”</p>
-            <p className="mt-6 text-sm text-bg/80">
-              <span className="font-bold text-bg">{r.reviewer?.name}</span> · {localized(r.listing, "title", i18n.language)}
+ <p className="mt-4 text-xl font-semibold leading-relaxed md:text-2xl">“{r.comment}”</p>
+ <p className="mt-6 text-sm text-bg/80">
+ <span className="font-bold text-bg">{r.reviewer?.name}</span> · {localized(r.listing, "title", i18n.language)}
             </p>
           </motion.div>
         </AnimatePresence>
 
         {reviews.length > 1 && (
-          <div className="mt-8 flex items-center gap-3">
-            <button aria-label="Previous" onClick={() => go(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
+ <div className="mt-8 flex items-center gap-3">
+ <button aria-label="Previous" onClick={() => go(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
               <ChevronLeft size={18} />
             </button>
-            <button aria-label="Next" onClick={() => go(1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
+ <button aria-label="Next" onClick={() => go(1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
               <ChevronRight size={18} />
             </button>
           </div>

@@ -16,72 +16,72 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n: inst } = useTranslation();
-  const [dark, setDark] = useState(getTheme() === "dark");
+ const [dark, setDark] = useState(getTheme() === "dark");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+ window.addEventListener("scroll", onScroll, { passive: true });
+ return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Close the mobile menu when the page changes
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+ document.body.style.overflow = open ? "hidden" : "";
+ return () => { document.body.style.overflow = ""; };
   }, [open]);
 
-  const isAdmin = user?.role === "SUPER_ADMIN" || user?.role === "MODERATOR";
+ const isAdmin = user?.role === "SUPER_ADMIN" || user?.role === "MODERATOR";
   const links = [
-    { to: "/products", label: t("nav.browse") },
-    { to: "/dashboard", label: t("nav.dashboard") },
-    { to: "/favorites", label: t("nav.favorites") },
-    { to: "/messages", label: t("nav.messages") },
-    ...(isAdmin ? [{ to: "/admin", label: t("nav.admin") }] : []),
+ { to: "/products", label: t("nav.browse") },
+ { to: "/dashboard", label: t("nav.dashboard") },
+ { to: "/favorites", label: t("nav.favorites") },
+ { to: "/messages", label: t("nav.messages") },
+ ...(isAdmin ? [{ to: "/admin", label: t("nav.admin") }] : []),
   ];
 
   function changeLang(lng) {
     i18n.changeLanguage(lng);
-    localStorage.setItem("rentify_lang", lng);
+ localStorage.setItem("rentify_lang", lng);
   }
 
   function toggleTheme() {
     const next = !dark;
-    setTheme(next ? "dark" : "light");
+ setTheme(next ? "dark" : "light");
     setDark(next);
   }
 
   function handleLogout() {
     logout();
-    navigate("/");
+ navigate("/");
   }
 
   return (
     <Fragment>
       <header
         className={`sticky top-0 z-40 transition-all duration-500 ${
-          scrolled ? "border-b border-border/60 bg-bg/75 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+ scrolled ? "border-b border-border/60 bg-bg/75 " : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-text text-bg">
-              <KeyRound size={16} aria-hidden="true" />
+ <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+ <Link to="/" className="flex items-center gap-2.5">
+ <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-text text-bg">
+ <KeyRound size={16} aria-hidden="true" />
             </span>
-            <span className="text-lg font-medium tracking-tight">Rentify</span>
+ <span className="text-lg font-medium tracking-tight">Rentify</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+ <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
             {links.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `text-sm transition-colors duration-300 ${isActive ? "text-text" : "text-muted hover:text-text"}`
+ `text-sm transition-colors duration-300 ${isActive ? "text-text" : "text-muted hover:text-text"}`
                 }
               >
                 {link.label}
@@ -89,14 +89,14 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-3 font-mono text-xs uppercase sm:flex">
+ <div className="flex items-center gap-3">
+ <div className="hidden items-center gap-3 font-mono text-xs uppercase sm:flex">
               {LANGS.map((lng) => (
                 <button
                   key={lng}
                   onClick={() => changeLang(lng)}
                   aria-pressed={inst.language === lng}
-                  className={`transition-colors duration-300 ${inst.language === lng ? "text-text" : "text-muted hover:text-text"}`}
+ className={`transition-colors duration-300 ${inst.language === lng ? "text-text" : "text-muted hover:text-text"}`}
                 >
                   {lng}
                 </button>
@@ -106,40 +106,40 @@ export default function Navbar() {
             {user && <NotificationBell />}
 
             <button
-              type="button"
+ type="button"
               onClick={toggleTheme}
-              aria-label={dark ? "Light mode" : "Dark mode"}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-text"
+ aria-label={dark ? "Light mode" : "Dark mode"}
+ className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-text"
             >
-              {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+ {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
 
             {user ? (
               <>
-                <Link to="/profile" className="hidden text-sm font-medium lg:inline">{user.name}</Link>
-                <Button variant="secondary" size="sm" onClick={handleLogout} className="hidden sm:inline-flex">
-                  {t("nav.logout")}
+ <Link to="/profile" className="hidden text-sm font-medium lg:inline">{user.name}</Link>
+ <Button variant="secondary" size="sm" onClick={handleLogout} className="hidden sm:inline-flex">
+ {t("nav.logout")}
                 </Button>
               </>
             ) : (
               <>
-                <Link to="/login" className="hidden sm:block">
-                  <Button variant="secondary" size="sm">{t("nav.login")}</Button>
+ <Link to="/login" className="hidden sm:block">
+ <Button variant="secondary" size="sm">{t("nav.login")}</Button>
                 </Link>
-                <Link to="/register" className="hidden sm:block">
-                  <Button size="sm">{t("nav.signup")}</Button>
+ <Link to="/register" className="hidden sm:block">
+ <Button size="sm">{t("nav.signup")}</Button>
                 </Link>
               </>
             )}
 
             <button
-              type="button"
+ type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border md:hidden"
+ aria-label={open ? "Close menu" : "Open menu"}
+ className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border md:hidden"
             >
-              {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+ {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -153,44 +153,44 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-bg px-5 pb-10 pt-6 md:hidden"
+ className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-bg px-5 pb-10 pt-6 md:hidden"
           >
-            <nav aria-label="Mobile" className="flex flex-col">
+ <nav aria-label="Mobile" className="flex flex-col">
               {links.map((link, i) => (
                 <motion.div
                   key={link.to}
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 + i * 0.05 }}
-                  className="border-b border-border"
+ className="border-b border-border"
                 >
-                  <NavLink to={link.to} className="block py-5 text-3xl font-medium tracking-tight">
+ <NavLink to={link.to} className="block py-5 text-3xl font-medium tracking-tight">
                     {link.label}
                   </NavLink>
                 </motion.div>
               ))}
             </nav>
 
-            <div className="mt-8 flex items-center gap-5 font-mono text-sm uppercase">
+ <div className="mt-8 flex items-center gap-5 font-mono text-sm uppercase">
               {LANGS.map((lng) => (
                 <button
                   key={lng}
                   onClick={() => changeLang(lng)}
                   aria-pressed={inst.language === lng}
-                  className={inst.language === lng ? "text-text" : "text-muted"}
+ className={inst.language === lng ? "text-text" : "text-muted"}
                 >
                   {lng}
                 </button>
               ))}
             </div>
 
-            <div className="mt-8 flex flex-col gap-3">
+ <div className="mt-8 flex flex-col gap-3">
               {user ? (
-                <Button variant="secondary" onClick={handleLogout}>{t("nav.logout")}</Button>
+ <Button variant="secondary" onClick={handleLogout}>{t("nav.logout")}</Button>
               ) : (
                 <>
-                  <Link to="/login"><Button variant="secondary" className="w-full">{t("nav.login")}</Button></Link>
-                  <Link to="/register"><Button className="w-full">{t("nav.signup")}</Button></Link>
+ <Link to="/login"><Button variant="secondary" className="w-full">{t("nav.login")}</Button></Link>
+ <Link to="/register"><Button className="w-full">{t("nav.signup")}</Button></Link>
                 </>
               )}
             </div>

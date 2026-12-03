@@ -6,7 +6,7 @@ import "lenis/dist/lenis.css";
 // Turned off only for users who ask for reduced motion.
 export default function SmoothScroll({ children }) {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
       lerp: 0.085,            // how softly it catches up (lower = smoother, longer glide)
@@ -15,7 +15,7 @@ export default function SmoothScroll({ children }) {
       smoothWheel: true,
       syncTouch: false,
       // The age wheel and any other element with data-lenis-prevent keep their own scrolling
-      prevent: (node) => node.closest?.("[data-lenis-prevent]") !== null,
+ prevent: (node) => node.closest?.("[data-lenis-prevent]") !== null,
     });
 
     window.lenis = lenis; // lets you test in the console: lenis.scrollTo(0)

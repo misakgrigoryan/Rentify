@@ -20,10 +20,10 @@ function defaultStart() {
 
 export default function BookingWheels({ listing, startDate, endDate, onChange }) {
   const { t, i18n } = useTranslation();
-  const isHour = listing.unit === "HOUR";
+ const isHour = listing.unit === "HOUR";
   const unitMs = isHour ? 3600000 : 86400000;
-  const unitLabel = isHour ? t("common.hour") : t("common.day");
-  const locale = i18n.language === "ru" ? "ru-RU" : i18n.language === "hy" ? "hy-AM" : "en-GB";
+ const unitLabel = isHour ? t("common.hour") : t("common.day");
+ const locale = i18n.language === "ru" ? "ru-RU" : i18n.language === "hy" ? "hy-AM" : "en-GB";
 
   const start = startDate || defaultStart();
   const dayKey = start.slice(0, 10);
@@ -40,7 +40,7 @@ export default function BookingWheels({ listing, startDate, endDate, onChange })
     d.setDate(today.getDate() + i);
     return {
       value: keyOf(d),
-      label: d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }),
+ label: d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }),
     };
   });
   const hourItems = Array.from({ length: 24 }, (_, h) => ({ value: h, label: `${pad(h)}:00` }));
@@ -49,33 +49,33 @@ export default function BookingWheels({ listing, startDate, endDate, onChange })
   const setStart = (nextStart) => onChange(nextStart, addUnits(nextStart, duration, unitMs));
 
   return (
-    <div className="grid gap-5 rounded-2xl bg-bg p-4">
-      <p className="text-sm font-bold text-primary">{t("wheels.start")}</p>
-      <div className="grid grid-cols-2 gap-3">
+ <div className="grid gap-5 rounded-2xl bg-bg p-4">
+ <p className="text-sm font-bold text-primary">{t("wheels.start")}</p>
+ <div className="grid grid-cols-2 gap-3">
         <AgeWheel
-          label={t("wheels.day")}
+ label={t("wheels.day")}
           items={dayItems}
           value={dayKey}
           onChange={(k) => setStart(stamp(k, hour))}
-          textClass="text-base"
-          widthClass="w-full"
+ textClass="text-base"
+ widthClass="w-full"
         />
         <AgeWheel
-          label={t("wheels.hour")}
+ label={t("wheels.hour")}
           items={hourItems}
           value={hour}
           onChange={(h) => setStart(stamp(dayKey, h))}
-          textClass="text-xl"
-          widthClass="w-full"
+ textClass="text-xl"
+ widthClass="w-full"
         />
       </div>
       <AgeWheel
-        label={t("wheels.duration")}
+ label={t("wheels.duration")}
         items={durationItems}
         value={duration}
         onChange={(n) => onChange(start, addUnits(start, n, unitMs))}
-        textClass="text-xl"
-        widthClass="w-full"
+ textClass="text-xl"
+ widthClass="w-full"
       />
     </div>
   );
