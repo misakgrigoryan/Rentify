@@ -33,7 +33,7 @@ export default function Footer() {
     { to: "/data-request", label: t("dataRequest.link") },
   ];
   return (
-    <footer className="relative mt-16 overflow-hidden bg-gradient-to-br from-primary via-primary to-[#8f3b25] text-white">
+    <footer className="relative mt-16 overflow-hidden bg-primary text-bg">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/30 blur-3xl" />
       <div className="relative mx-auto max-w-6xl px-4 py-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
@@ -43,27 +43,27 @@ export default function Footer() {
             </span>
             <div>
               <p className="text-xl font-extrabold">Rentify</p>
-              <p className="text-sm text-white/85">{t("footer.tagline")}</p>
+              <p className="text-sm text-bg/85">{t("footer.tagline")}</p>
             </div>
           </div>
           <nav aria-label="Site" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            <Link to="/products" className="text-white hover:underline">{t("nav.browse")}</Link>
-            <Link to="/dashboard" className="text-white hover:underline">{t("nav.dashboard")}</Link>
-            <Link to="/favorites" className="text-white hover:underline">{t("nav.favorites")}</Link>
-            <Link to="/listings/new" className="text-white hover:underline">{t("home.listItem")}</Link>
+            <Link to="/products" className="text-bg hover:underline">{t("nav.browse")}</Link>
+            <Link to="/dashboard" className="text-bg hover:underline">{t("nav.dashboard")}</Link>
+            <Link to="/favorites" className="text-bg hover:underline">{t("nav.favorites")}</Link>
+            <Link to="/listings/new" className="text-bg hover:underline">{t("home.listItem")}</Link>
           </nav>
         </div>
-        <nav aria-label="Legal" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/90">
+        <nav aria-label="Legal" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-bg/90">
           {legal.map((l) => (
-            <Link key={l.to} to={l.to} className="hover:text-white hover:underline">{l.label}</Link>
+            <Link key={l.to} to={l.to} className="hover:text-bg hover:underline">{l.label}</Link>
           ))}
         </nav>
-        <div className="mt-8 border-t border-white/25 pt-6 text-sm text-white/85">
+        <div className="mt-8 border-t border-white/25 pt-6 text-sm text-bg/85">
           <div className="flex flex-wrap gap-3">
-            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Rentify on Instagram" className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/15 px-4 py-2 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Rentify on Instagram" className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/15 px-4 py-2 font-semibold text-bg transition hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
               <InstagramIcon /> Instagram
             </a>
-            <a href={SOCIAL.telegram} target="_blank" rel="noopener noreferrer" aria-label="Rentify on Telegram" className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/15 px-4 py-2 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+            <a href={SOCIAL.telegram} target="_blank" rel="noopener noreferrer" aria-label="Rentify on Telegram" className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/15 px-4 py-2 font-semibold text-bg transition hover:-translate-y-0.5 hover:bg-white/25 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
               <TelegramIcon /> Telegram
             </a>
           </div>

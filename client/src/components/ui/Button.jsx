@@ -1,40 +1,25 @@
-import { motion } from "framer-motion";
-
-const variants = {
-  primary: "bg-primary text-white shadow-md shadow-primary/30 hover:bg-primary-hover",
-  secondary: "bg-surface border-2 border-primary/20 text-text hover:border-primary",
-  ghost: "text-primary hover:bg-primary/10",
-  danger: "bg-danger text-white shadow-md shadow-danger/30",
+const VARIANTS = {
+  primary: "bg-primary text-bg hover:bg-primary-hover",
+  secondary: "bg-surface text-text ring-1 ring-border hover:bg-bg",
+  ghost: "text-text hover:bg-border/50",
+  danger: "bg-danger text-white hover:opacity-90",
 };
 
-const sizes = {
-  sm: "px-4 py-1.5 text-sm",
-  md: "px-5 py-2.5 text-base",
-  lg: "px-7 py-3.5 text-lg",
+const SIZES = {
+  sm: "h-9 px-4 text-sm",
+  md: "h-11 px-5 text-sm",
+  lg: "h-12 px-6 text-base",
 };
 
-export default function Button({
-  children,
-  variant = "primary",
-  size = "md",
-  loading = false,
-  className = "",
-  ...props
-}) {
+export default function Button({ variant = "primary", size = "md", loading = false, className = "", children, disabled, ...rest }) {
   return (
-    <motion.button
-      whileHover={{ scale: 1.05, y: -2 }}
-      whileTap={{ scale: 0.94 }}
-      transition={{ type: "spring", stiffness: 400, damping: 15 }}
-      disabled={loading || props.disabled}
-      className={`inline-flex items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`}
-      {...props}
+    <button
+      disabled={disabled || loading}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300 active:scale-[0.98] disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      {...rest}
     >
-      {loading ? (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-      ) : (
-        children
-      )}
-    </motion.button>
+      {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
+      {children}
+    </button>
   );
 }

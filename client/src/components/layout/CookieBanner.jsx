@@ -56,7 +56,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={accept}
-            className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-primary-hover focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+            className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-bg shadow-md hover:bg-primary-hover focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
           >
             {t("cookieBanner.accept")}
           </button>

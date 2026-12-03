@@ -30,11 +30,11 @@ export default function Testimonials() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-16">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-border/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-text">
         <Star size={12} /> Reviews
       </span>
-      <div className="relative mt-6 overflow-hidden rounded-3xl bg-primary p-8 text-white shadow-xl md:p-12">
-        <Quote size={56} className="absolute right-6 top-6 text-white/15" />
+      <div className="relative mt-6 overflow-hidden rounded-3xl bg-primary p-8 text-bg shadow-xl md:p-12">
+        <Quote size={56} className="absolute right-6 top-6 text-bg/15" />
         <AnimatePresence mode="wait">
           <motion.div
             key={r.id}
@@ -48,8 +48,8 @@ export default function Testimonials() {
               {Array.from({ length: r.rating }).map((_, i) => <Star key={i} size={18} fill="currentColor" />)}
             </p>
             <p className="mt-4 text-xl font-semibold leading-relaxed md:text-2xl">“{r.comment}”</p>
-            <p className="mt-6 text-sm text-white/80">
-              <span className="font-bold text-white">{r.reviewer?.name}</span> · {localized(r.listing, "title", i18n.language)}
+            <p className="mt-6 text-sm text-bg/80">
+              <span className="font-bold text-bg">{r.reviewer?.name}</span> · {localized(r.listing, "title", i18n.language)}
             </p>
           </motion.div>
         </AnimatePresence>

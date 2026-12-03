@@ -71,13 +71,13 @@ export default function ListingCard({ listing, index = 0 }) {
           <FavoriteButton listingId={listing.id} />
 
           <div className="relative p-4 pt-6">
-            <span className="absolute -top-5 right-4 rounded-2xl bg-primary px-3 py-1.5 text-sm font-extrabold text-white shadow-lg shadow-primary/30">
+            <span className="absolute -top-5 right-4 rounded-2xl bg-primary px-3 py-1.5 text-sm font-extrabold text-bg shadow-lg shadow-primary/30">
               {Number(listing.price).toLocaleString()} {listing.currency}
               <span className="font-normal opacity-80"> / {unit}</span>
             </span>
 
             <h3 className="font-bold text-text">{title}</h3>
-            <span aria-hidden="true" className="mt-2 block h-0.5 w-10 rounded-full bg-teal" />
+            <span aria-hidden="true" className="mt-2 block h-0.5 w-10 rounded-full bg-text" />
             <p className="mt-1 flex items-center gap-1 text-sm text-muted">
               <MapPin size={14} aria-hidden="true" /> {listing.location}
               <span className="mx-1">·</span>

@@ -47,7 +47,7 @@ export default function FavoriteButton({ listingId, inline = false }) {
       whileTap={{ scale: 0.85 }}
       onClick={toggle}
       aria-label={saved ? t("favorites.saved") : t("favorites.save")}
-      className={`${position} ${saved ? "bg-danger text-white" : "bg-surface text-danger"}`}
+      className={`${position} ${saved ? "bg-danger text-bg" : "bg-surface text-danger"}`}
     >
       <Heart size={inline ? 16 : 18} fill={saved ? "currentColor" : "none"} />
       {inline && (saved ? t("favorites.saved") : t("favorites.save"))}

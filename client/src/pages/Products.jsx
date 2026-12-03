@@ -118,7 +118,7 @@ export default function Products() {
           <button
             key={value}
             onClick={() => switchKind(value)}
-            className={`relative flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${kind === value ? "text-white" : "text-muted hover:text-teal"}`}
+            className={`relative flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${kind === value ? "text-bg" : "text-muted hover:text-text"}`}
           >
             {kind === value && (
               <motion.span layoutId="kind-switch" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />
@@ -141,7 +141,7 @@ export default function Products() {
               whileTap={{ scale: 0.94 }}
               onClick={() => setCategory(c)}
               className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-colors ${
-                active ? "text-white ring-primary" : "bg-surface text-text ring-border hover:ring-primary"
+                active ? "text-bg ring-primary" : "bg-surface text-text ring-border hover:ring-primary"
               }`}
             >
               {active && (
@@ -218,7 +218,7 @@ export default function Products() {
                       <button
                         key={c}
                         onClick={() => { setCategory(c); setSearch(""); }}
-                        className="flex cursor-pointer items-center gap-2 rounded-full bg-teal-soft px-4 py-2 text-sm font-semibold text-teal ring-1 ring-teal/30 transition hover:-translate-y-0.5 hover:shadow-md"
+                        className="flex cursor-pointer items-center gap-2 rounded-full bg-border/60 px-4 py-2 text-sm font-semibold text-text ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
                       >
                         {Icon && <Icon size={14} aria-hidden="true" />}
                         {t(`categories.${c}`)}

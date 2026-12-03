@@ -41,7 +41,7 @@ export default function NotificationBell() {
       >
         <Bell size={18} aria-hidden="true" />
         {total > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-white ring-2 ring-surface">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold text-bg ring-2 ring-surface">
             {total > 99 ? "99+" : total}
           </span>
         )}
@@ -67,7 +67,7 @@ export default function NotificationBell() {
                     <Link to="/messages" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-3 hover:bg-bg">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle size={16} aria-hidden="true" /></span>
                       <span className="flex-1 text-sm font-semibold">{t("notif.messages")}</span>
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">{summary.unreadMessages}</span>
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-bg">{summary.unreadMessages}</span>
                     </Link>
                   )}
                   {summary.pendingRequests > 0 && (

@@ -1,68 +1,69 @@
 @import "tailwindcss";
 
-/* Light theme (terracotta) */
 @theme {
-  --font-sans: "Noto Sans", "Noto Sans Armenian", system-ui, sans-serif;
-  --color-primary: #b04c31;
-  --color-primary-hover: #8f3b25;
-  --color-accent: #e8a04a;
-  --color-bg: #ede3d6;
-  --color-surface: #f9f4ec;
-  --color-text: #2a1d16;
-  --color-muted: #7a6558;
-  --color-border: #d9c9b6;
+  --font-sans: "Geist", "Noto Sans Armenian", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-text: #111111;
+  --color-muted: #6e6e6a;
+  --color-border: #e6e6e2;
+  --color-primary: #111111;
+  --color-primary-hover: #333333;
+  --color-accent: #111111;
   --color-success: #2f7d4f;
   --color-warning: #b87412;
   --color-danger: #b93232;
-  --color-info: #2f7f7a;
+  --color-info: #2f63a0;
   --color-teal: #2f7f7a;
   --color-teal-soft: #d5e9e6;
 }
 
-/* Dark theme: same colors, adjusted for dark backgrounds */
 .dark {
-  --color-teal: #5fb3ac;
-  --color-teal-soft: #1f3a37;
-  --color-primary: #f08a6c;
-  --color-primary-hover: #ec8f74;
-  --color-accent: #f2a65a;
-  --color-bg: #140d0a;
-  --color-surface: #22170f;
-  --color-text: #f7e9e0;
-  --color-muted: #c7afa4;
-  --color-border: #4a3830;
+  --color-bg: #0b0b0b;
+  --color-surface: #141414;
+  --color-text: #f2f2f0;
+  --color-muted: #9a9a96;
+  --color-border: #262626;
+  --color-primary: #f2f2f0;
+  --color-primary-hover: #d9d9d6;
+  --color-accent: #f2f2f0;
   --color-success: #6fbf88;
   --color-warning: #e7a94a;
   --color-danger: #ef6b6b;
   --color-info: #7fa8dc;
+  --color-teal: #5fb3ac;
+  --color-teal-soft: #1f3a37;
   color-scheme: dark;
 }
 
 body {
   background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+::selection {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 999px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
-
-/* Terracotta text selection and scrollbar */
-::selection {
-  background: var(--color-primary);
-  color: white;
-}
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-thumb { background: var(--color-primary); border-radius: 999px; }
-::-webkit-scrollbar-track { background: var(--color-bg); }
-
-/* Keyboard focus: a clear outline on every link, button and field */
-:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Modern marketplace typography: tighter headings, calmer body text */
-h1, h2, h3 { letter-spacing: -0.02em; }
-h1 { line-height: 1.1; }
-body { -webkit-font-smoothing: antialiased; }

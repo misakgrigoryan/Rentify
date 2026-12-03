@@ -7,7 +7,7 @@ import ListingCard from "../components/listing/ListingCard.jsx";
 import useAuth from "../hooks/useAuth.js";
 import api from "../lib/api.js";
 
-const GRADIENTS = ["from-primary to-[#8f3b25]", "from-accent to-warning", "from-info to-primary", "from-success to-info"];
+const GRADIENTS = ["from-primary to-[#8f3b25]", "from-zinc-500 to-zinc-800", "from-zinc-600 to-zinc-900", "from-zinc-400 to-zinc-700"];
 
 export default function OwnerProfile() {
   const { t } = useTranslation();
@@ -48,7 +48,7 @@ export default function OwnerProfile() {
         {owner.avatarUrl ? (
           <img src={owner.avatarUrl} alt={owner.name} className="h-28 w-28 shrink-0 rounded-full object-cover ring-4 ring-primary/20 shadow-lg" />
         ) : (
-          <span className={`flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-4xl font-extrabold text-white shadow-lg`}>
+          <span className={`flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-4xl font-extrabold text-bg shadow-lg`}>
             {letter || <UserRound size={40} />}
           </span>
         )}
@@ -59,7 +59,7 @@ export default function OwnerProfile() {
             {data.average !== null ? `${data.average} (${data.reviewCount})` : t("product.noRating")}
           </p>
           {me && !isMe && (
-            <Link to={`/messages?with=${owner.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-primary to-[#a6442a] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/30">
+            <Link to={`/messages?with=${owner.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-bg shadow-lg shadow-primary/30">
               <MessageCircle size={16} /> {t("messages.messageOwner")}
             </Link>
           )}

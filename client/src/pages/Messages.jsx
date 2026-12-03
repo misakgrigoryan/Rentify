@@ -10,9 +10,9 @@ import api from "../lib/api.js";
 
 const GRADIENTS = [
   "from-primary to-[#8f3b25]",
-  "from-accent to-warning",
-  "from-info to-primary",
-  "from-success to-info",
+  "from-zinc-500 to-zinc-800",
+  "from-zinc-600 to-zinc-900",
+  "from-zinc-400 to-zinc-700",
 ];
 
 // Round photo, or the first letter on a colored circle when there is no photo
@@ -23,7 +23,7 @@ function Avatar({ user, size = "h-11 w-11", text = "text-base" }) {
     return <img src={user.avatarUrl} alt={user.name} className={`${size} shrink-0 rounded-full object-cover ring-2 ring-surface`} />;
   }
   return (
-    <span className={`${size} ${text} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${g} font-extrabold text-white ring-2 ring-surface`}>
+    <span className={`${size} ${text} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${g} font-extrabold text-bg ring-2 ring-surface`}>
       {letter}
     </span>
   );
@@ -175,7 +175,7 @@ export default function Messages() {
                       <span className="mt-0.5 flex items-center justify-between gap-2">
                         <span className="truncate text-sm text-muted">{c.lastMessage}</span>
                         {c.unread > 0 && (
-                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{c.unread}</span>
+                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-bg">{c.unread}</span>
                         )}
                       </span>
                     </span>
@@ -226,12 +226,12 @@ export default function Messages() {
                         <div
                           className={`max-w-[72%] px-4 py-2.5 text-sm shadow-sm ${
                             mine
-                              ? "rounded-2xl rounded-br-md bg-gradient-to-br from-primary to-[#a6442a] text-white"
+                              ? "rounded-2xl rounded-br-md bg-primary text-bg"
                               : "rounded-2xl rounded-bl-md bg-surface text-text ring-1 ring-border"
                           }`}
                         >
                           <p className="whitespace-pre-wrap break-words leading-relaxed">{m.body}</p>
-                          <p className={`mt-1 text-right text-[10px] ${mine ? "text-white/70" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
+                          <p className={`mt-1 text-right text-[10px] ${mine ? "text-bg/70" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
                         </div>
                       </motion.div>
                     );
@@ -254,7 +254,7 @@ export default function Messages() {
                   type="submit"
                   whileTap={{ scale: 0.9 }}
                   disabled={!text.trim()}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[#a6442a] text-white shadow-lg shadow-primary/30 transition disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg shadow-lg shadow-primary/30 transition disabled:opacity-40"
                   aria-label={t("messages.send")}
                 >
                   <Send size={17} />

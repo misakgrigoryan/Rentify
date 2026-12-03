@@ -30,7 +30,7 @@ export default function EmptyState({ icon: Icon, title, children, compact = fals
         <motion.span
           animate={{ y: [0, -6, 0] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-[#a6442a] text-white shadow-lg shadow-primary/30"
+          className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-bg shadow-lg shadow-primary/30"
         >
           <Icon size={28} />
         </motion.span>

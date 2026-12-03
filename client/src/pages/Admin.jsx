@@ -83,7 +83,7 @@ export default function Admin() {
       <div className="flex gap-1 rounded-2xl bg-surface p-1.5 shadow-sm ring-1 ring-border">
         {tabs.map((tb) => (
           <button key={tb} onClick={() => { setTab(tb); setItems([]); setMessage(""); }}
-            className={`relative rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${tab === tb ? "text-white" : "text-muted hover:text-text"}`}>
+            className={`relative rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${tab === tb ? "text-bg" : "text-muted hover:text-text"}`}>
             {tab === tb && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />}
             <span className="relative">{tabLabel[tb]}</span>
           </button>

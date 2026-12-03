@@ -55,7 +55,7 @@ export default function HeroCarousel({ listings }) {
                     <MapPin size={14} /> {item.location}
                   </p>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="rounded-2xl bg-primary px-4 py-2 text-lg font-extrabold text-white">
+                    <span className="rounded-2xl bg-primary px-4 py-2 text-lg font-extrabold text-bg">
                       {Number(item.price).toLocaleString()} {item.currency}
                     </span>
                     <span className="text-sm text-muted">/ {item.unit === "HOUR" ? t("common.hour") : t("common.day")}</span>

@@ -1,8 +1,8 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
-import { KeyRound, Moon, Sun } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { KeyRound, Menu, Moon, Sun, X } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import NotificationBell from "./NotificationBell.jsx";
 import useAuth from "../../hooks/useAuth.js";
@@ -14,16 +14,26 @@ const LANGS = ["hy", "en", "ru"];
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t, i18n: inst } = useTranslation();
   const [dark, setDark] = useState(getTheme() === "dark");
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Close the mobile menu when the page changes
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   const isAdmin = user?.role === "SUPER_ADMIN" || user?.role === "MODERATOR";
   const links = [
@@ -51,97 +61,142 @@ export default function Navbar() {
   }
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b transition-all duration-300 ${
-        scrolled
-          ? "border-border/50 bg-surface/70 shadow-lg shadow-primary/10 backdrop-blur-xl"
-          : "border-border/70 bg-surface/90 backdrop-blur"
-      }`}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="group flex items-center gap-2">
-          <motion.span
-            whileHover={{ rotate: 180 }}
-            transition={{ type: "spring", stiffness: 200, damping: 12 }}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white"
-          >
-            <KeyRound size={20} />
-          </motion.span>
-          <span className="text-xl font-bold text-primary">Rentify</span>
-        </Link>
+    <Fragment>
+      <header
+        className={`sticky top-0 z-40 transition-all duration-500 ${
+          scrolled ? "border-b border-border/60 bg-bg/75 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-text text-bg">
+              <KeyRound size={16} aria-hidden="true" />
+            </span>
+            <span className="text-lg font-medium tracking-tight">Rentify</span>
+          </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `relative py-1 text-sm font-semibold ${isActive ? "text-primary" : "text-muted hover:text-text"}`
-              }
+          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  `text-sm transition-colors duration-300 ${isActive ? "text-text" : "text-muted hover:text-text"}`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-3 font-mono text-xs uppercase sm:flex">
+              {LANGS.map((lng) => (
+                <button
+                  key={lng}
+                  onClick={() => changeLang(lng)}
+                  aria-pressed={inst.language === lng}
+                  className={`transition-colors duration-300 ${inst.language === lng ? "text-text" : "text-muted hover:text-text"}`}
+                >
+                  {lng}
+                </button>
+              ))}
+            </div>
+
+            {user && <NotificationBell />}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={dark ? "Light mode" : "Dark mode"}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-text"
             >
-              {({ isActive }) => (
+              {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            </button>
+
+            {user ? (
+              <>
+                <Link to="/profile" className="hidden text-sm font-medium lg:inline">{user.name}</Link>
+                <Button variant="secondary" size="sm" onClick={handleLogout} className="hidden sm:inline-flex">
+                  {t("nav.logout")}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="hidden sm:block">
+                  <Button variant="secondary" size="sm">{t("nav.login")}</Button>
+                </Link>
+                <Link to="/register" className="hidden sm:block">
+                  <Button size="sm">{t("nav.signup")}</Button>
+                </Link>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border md:hidden"
+            >
+              {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile menu sits outside the header, so the blur does not trap it */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-bg px-5 pb-10 pt-6 md:hidden"
+          >
+            <nav aria-label="Mobile" className="flex flex-col">
+              {links.map((link, i) => (
+                <motion.div
+                  key={link.to}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 + i * 0.05 }}
+                  className="border-b border-border"
+                >
+                  <NavLink to={link.to} className="block py-5 text-3xl font-medium tracking-tight">
+                    {link.label}
+                  </NavLink>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="mt-8 flex items-center gap-5 font-mono text-sm uppercase">
+              {LANGS.map((lng) => (
+                <button
+                  key={lng}
+                  onClick={() => changeLang(lng)}
+                  aria-pressed={inst.language === lng}
+                  className={inst.language === lng ? "text-text" : "text-muted"}
+                >
+                  {lng}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-col gap-3">
+              {user ? (
+                <Button variant="secondary" onClick={handleLogout}>{t("nav.logout")}</Button>
+              ) : (
                 <>
-                  {link.label}
-                  {isActive && (
-                    <motion.span layoutId="nav-underline" className="absolute -bottom-1 left-0 h-0.5 w-full rounded-full bg-primary" />
-                  )}
+                  <Link to="/login"><Button variant="secondary" className="w-full">{t("nav.login")}</Button></Link>
+                  <Link to="/register"><Button className="w-full">{t("nav.signup")}</Button></Link>
                 </>
               )}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-1 rounded-full bg-bg p-1 sm:flex">
-            {LANGS.map((lng) => (
-              <button
-                key={lng}
-                onClick={() => changeLang(lng)}
-                className={`relative rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
-                  inst.language === lng ? "text-white" : "text-muted hover:text-text"
-                }`}
-              >
-                {inst.language === lng && (
-                  <motion.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-primary" />
-                )}
-                <span className="relative">{lng.toUpperCase()}</span>
-              </button>
-            ))}
-          </div>
-
-          {user && <NotificationBell />}
-
-          <motion.button
-            whileHover={{ rotate: 20, scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={toggleTheme}
-            aria-label={dark ? "Light mode" : "Dark mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-bg text-primary ring-1 ring-border"
-          >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
-          </motion.button>
-
-          {user ? (
-            <>
-              <Link to="/profile" className="hidden text-sm font-semibold hover:text-primary sm:inline">
-                {user.name}
-              </Link>
-              <Button variant="secondary" size="sm" onClick={handleLogout}>
-                {t("nav.logout")}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">
-                <Button variant="secondary" size="sm">{t("nav.login")}</Button>
-              </Link>
-              <Link to="/register">
-                <Button size="sm">{t("nav.signup")}</Button>
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-    </header>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Fragment>
   );
 }

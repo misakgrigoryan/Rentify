@@ -108,7 +108,7 @@ export default function AddListing() {
     <button
       type="button"
       onClick={() => chooseKind(kind)}
-      className={`relative flex-1 rounded-2xl px-4 py-3 text-sm font-bold ring-1 transition-colors ${form.kind === kind ? "text-white ring-primary" : "bg-bg text-text ring-border hover:ring-primary"}`}
+      className={`relative flex-1 rounded-2xl px-4 py-3 text-sm font-bold ring-1 transition-colors ${form.kind === kind ? "text-bg ring-primary" : "bg-bg text-text ring-border hover:ring-primary"}`}
     >
       {form.kind === kind && <motion.span layoutId="kind-pill" className="absolute inset-0 rounded-2xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />}
       <span className="relative">{label}</span>

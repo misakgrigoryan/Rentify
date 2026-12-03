@@ -44,7 +44,7 @@ export default function MobileBookBar({ listing, user }) {
       <button
         type="button"
         onClick={goToBooking}
-        className="h-12 shrink-0 rounded-full bg-gradient-to-br from-primary to-[#a6442a] px-6 text-sm font-bold text-white shadow-lg shadow-primary/30"
+        className="h-12 shrink-0 rounded-full bg-primary px-6 text-sm font-bold text-bg shadow-lg shadow-primary/30"
       >
         {t("mobileBar.book")}
       </button>

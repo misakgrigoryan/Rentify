@@ -115,7 +115,7 @@ export default function Dashboard() {
           <button
             key={id}
             onClick={() => { setTab(id); setItems([]); setStatus("loading"); setMessage(""); }}
-            className={`relative whitespace-nowrap rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${tab === id ? "text-white" : "text-muted hover:text-text"}`}
+            className={`relative whitespace-nowrap rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${tab === id ? "text-bg" : "text-muted hover:text-text"}`}
           >
             {tab === id && (
               <motion.span layoutId="dash-tab" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />
