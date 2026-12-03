@@ -6,6 +6,8 @@ import { ArrowRight, Plus } from "lucide-react";
 import Button from "../components/ui/Button.jsx";
 import Reveal from "../components/ui/Reveal.jsx";
 import SectionLabel from "../components/ui/SectionLabel.jsx";
+import ScrollProgress from "../components/ui/ScrollProgress.jsx";
+import MagneticButton from "../components/ui/MagneticButton.jsx";
 import ListingCard from "../components/listing/ListingCard.jsx";
 import HeroCarousel from "../components/home/HeroCarousel.jsx";
 import StatsStrip from "../components/home/StatsStrip.jsx";
@@ -34,6 +36,7 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden">
+      <ScrollProgress />
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-24 pt-16 md:min-h-[82vh] md:grid-cols-[1.1fr_0.9fr] md:pt-24">
         <div>
@@ -56,7 +59,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.45}>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Link to="/products"><Button size="lg">{t("home.browseItems")} <ArrowRight size={16} aria-hidden="true" /></Button></Link>
+              <MagneticButton><Link to="/products"><Button size="lg">{t("home.browseItems")} <ArrowRight size={16} aria-hidden="true" /></Button></Link></MagneticButton>
               <Link to="/listings/new"><Button size="lg" variant="secondary"><Plus size={16} aria-hidden="true" /> {t("home.listItem")}</Button></Link>
             </div>
           </Reveal>
