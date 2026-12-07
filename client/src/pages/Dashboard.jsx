@@ -1,3 +1,4 @@
+import { formatDate } from "../lib/dateFormat.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -169,7 +170,7 @@ export default function Dashboard() {
                 <div>
                   <Link to={`/products/${b.listing.id}`} className="font-bold text-text hover:text-primary">{localized(b.listing, "title", i18n.language)}</Link>
                   <p className="mt-1 flex items-center gap-1 text-sm text-muted">
-                    <Calendar size={14} /> {new Date(b.startDate).toLocaleString()} → {new Date(b.endDate).toLocaleString()}
+                    <Calendar size={14} /> {formatDate(b.startDate)} → {formatDate(b.endDate)}
                   </p>
                   {tab === "requests" && <p className="text-sm text-muted">{t("dashboard.from", { name: b.renter.name })}</p>}
                 </div>

@@ -1,3 +1,4 @@
+import DateField from "../components/ui/DateField.jsx";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -129,8 +130,8 @@ export default function ProductDetails() {
 <div className="col-span-full">
   <BookingWheels listing={listing} startDate={dates.startDate} endDate={dates.endDate} onChange={(s, e) => setDates({ ...dates, startDate: s, endDate: e })} />
 </div>
-                  <Input id="startDate" name="startDate" label={t("product.from")} type="datetime-local" value={dates.startDate} onChange={(e) => setDates({ ...dates, startDate: e.target.value })} required />
-                  <Input id="endDate" name="endDate" label={t("product.to")} type="datetime-local" value={dates.endDate} onChange={(e) => setDates({ ...dates, endDate: e.target.value })} required />
+                  <DateField id="startDate" name="startDate" label={t("product.from")} value={dates.startDate} onChange={(e) => setDates({ ...dates, startDate: e.target.value })} required />
+                  <DateField id="endDate" name="endDate" label={t("product.to")} value={dates.endDate} onChange={(e) => setDates({ ...dates, endDate: e.target.value })} required />
                   <PriceQuote listing={listing} start={dates.startDate} end={dates.endDate} />
                   {message && (
                     <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`rounded-2xl p-3 text-sm ${isError ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>{message}</motion.p>
