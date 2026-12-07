@@ -15,6 +15,16 @@ const SERVICE_CATEGORIES = Object.keys(SERVICE_ICONS);
 
 const selectClass = "w-full rounded-2xl border-2 border-border bg-surface px-4 py-2.5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15";
 
+// Reads "02.10.2026" or "02.10.2026 10:00" (day.month.year, optional time). Returns a Date or null.
+function parseTyped(text) {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[ T]+(\d{1,2}):(\d{2}))?\s*$/.exec(text || "");
+  if (!m) return null;
+  const [, d, mo, y, h = "0", mi = "0"] = m;
+  const date = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
+  if (date.getDate() !== Number(d) || date.getMonth() !== Number(mo) - 1) return null;
+  return date;
+}
+
 export default function Products() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
@@ -33,7 +43,9 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const hasDates = Boolean(dates.start && dates.end);
+  const startDate = parseTyped(dates.start);
+  const endDate = parseTyped(dates.end);
+  const hasDates = Boolean(startDate && endDate && endDate > startDate);
   const pills = kind === "SERVICE" ? SERVICE_CATEGORIES : ITEM_CATEGORIES;
   const icons = kind === "SERVICE" ? SERVICE_ICONS : CATEGORY_ICONS;
 
@@ -48,8 +60,8 @@ export default function Products() {
     if (hasDates) {
       request = api.get("/listings/available", {
         params: {
-          startDate: new Date(dates.start).toISOString(),
-          endDate: new Date(dates.end).toISOString(),
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
         },
       });
     } else {
@@ -183,8 +195,8 @@ export default function Products() {
           {kind === "ITEM" && (
             <div className="flex flex-col gap-3 border-t border-border pt-4">
               <span className="flex items-center gap-2 text-sm font-bold"><CalendarRange size={16} /> {t("browse.availableDates")}</span>
-              <Input id="from" label={t("browse.from")} type="datetime-local" value={dates.start} onChange={(e) => setDates({ ...dates, start: e.target.value })} />
-              <Input id="to" label={t("browse.to")} type="datetime-local" value={dates.end} onChange={(e) => setDates({ ...dates, end: e.target.value })} />
+              <Input id="from" label={t("browse.from")} inputMode="numeric" placeholder="02.10.2026 10:00" value={dates.start} onChange={(e) => setDates({ ...dates, start: e.target.value })} error={dates.start && !startDate ? t("browse.dateInvalid") : undefined} hint={t("browse.dateFormat")} />
+              <Input id="to" label={t("browse.to")} inputMode="numeric" placeholder="03.10.2026 10:00" value={dates.end} onChange={(e) => setDates({ ...dates, end: e.target.value })} error={dates.end && !endDate ? t("browse.dateInvalid") : undefined} hint={t("browse.dateFormat")} />
               <AnimatePresence>
                 {(dates.start || dates.end) && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>

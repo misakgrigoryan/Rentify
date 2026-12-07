@@ -84,7 +84,9 @@
     "allProfessions": "All professions",
     "servicesCount": "{{count}} services found",
     "tryThese": "Try a category or profession",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "dateFormat": "Type day.month.year, for example 02.10.2026 or 02.10.2026 10:00",
+    "dateInvalid": "Use the form 02.10.2026 or 02.10.2026 10:00"
   },
   "listing": {
     "listedBy": "Listed by",
