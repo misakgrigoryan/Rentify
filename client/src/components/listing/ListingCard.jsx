@@ -48,13 +48,13 @@ export default function ListingCard({ listing, index = 0 }) {
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="relative h-full overflow-hidden rounded-3xl bg-surface shadow-sm ring-1 ring-border transition-shadow duration-500 hover:shadow-2xl hover:shadow-primary/20"
         >
-          <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-accent/30 via-bg to-primary/10">
+          <div className="relative flex h-72 items-center justify-center overflow-hidden bg-gradient-to-br from-accent/30 via-bg to-primary/10">
             {image ? (
               <motion.img
                 layoutId={`listing-photo-${listing.id}`}
                 src={image}
                 alt={title}
-                className="h-full w-full object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
             ) : (
               <Icon

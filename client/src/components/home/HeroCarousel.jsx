@@ -41,9 +41,9 @@ export default function HeroCarousel({ listings }) {
           <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
             <Link to={`/products/${item.id}`} className="block">
               <div className="overflow-hidden rounded-3xl bg-surface text-text shadow-2xl transition-transform hover:scale-[1.02]">
-                <div className="flex h-56 items-center justify-center bg-bg p-4">
+                <div className="flex h-[26rem] items-center justify-center bg-bg p-4">
                   {item.imageUrls?.[0] ? (
-                    <img src={item.imageUrls[0]} alt={localized(item, "title", i18n.language)} className="h-full w-full object-contain" />
+                    <img src={item.imageUrls[0]} alt={localized(item, "title", i18n.language)} className="h-full w-full object-cover" />
                   ) : (
                     <Sparkles size={64} className="text-primary" />
                   )}
