@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Navbar from "./Navbar.jsx";
 import Footer from "./Footer.jsx";
 import CookieBanner from "./CookieBanner.jsx";
+import ScrollToTop from "./ScrollToTop.jsx";
 
 // Wraps every page. Each page fades and slides in when the route changes.
 // Animations switch off for users who ask for reduced motion in their system settings.
@@ -20,6 +21,7 @@ export default function Layout() {
           {t("a11y.skip")}
         </a>
         <Navbar />
+        <ScrollToTop />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           <AnimatePresence mode="wait">
             <motion.div
