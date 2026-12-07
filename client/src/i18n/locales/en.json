@@ -499,5 +499,8 @@
   "dateField": {
     "format": "Type day.month.year, for example 02.10.2026 or 02.10.2026 10:00",
     "invalid": "Use the form 02.10.2026 or 02.10.2026 10:00"
+  },
+  "product3d": {
+    "hint": "Move the pointer or scroll to explore"
   }
 }
