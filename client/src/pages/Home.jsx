@@ -8,6 +8,8 @@ import Reveal from "../components/ui/Reveal.jsx";
 import SectionLabel from "../components/ui/SectionLabel.jsx";
 import ScrollProgress from "../components/ui/ScrollProgress.jsx";
 import MagneticButton from "../components/ui/MagneticButton.jsx";
+import Divider from "../components/ui/Divider.jsx";
+import WordReveal from "../components/ui/WordReveal.jsx";
 import ListingCard from "../components/listing/ListingCard.jsx";
 import HeroCarousel from "../components/home/HeroCarousel.jsx";
 import StatsStrip from "../components/home/StatsStrip.jsx";
@@ -18,7 +20,6 @@ import { CATEGORY_ICONS, SERVICE_ICONS } from "../lib/categories.js";
 import api from "../lib/api.js";
 
 const heading = "text-4xl font-medium leading-[1.05] tracking-[-0.035em] md:text-6xl";
-const rule = "border-t border-border";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -37,6 +38,7 @@ export default function Home() {
   return (
     <div className="overflow-hidden">
       <ScrollProgress />
+
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-24 pt-16 md:min-h-[82vh] md:grid-cols-[1.1fr_0.9fr] md:pt-24">
         <div>
@@ -59,7 +61,9 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.45}>
             <div className="mt-10 flex flex-wrap gap-3">
-              <MagneticButton><Link to="/products"><Button size="lg">{t("home.browseItems")} <ArrowRight size={16} aria-hidden="true" /></Button></Link></MagneticButton>
+              <MagneticButton>
+                <Link to="/products"><Button size="lg">{t("home.browseItems")} <ArrowRight size={16} aria-hidden="true" /></Button></Link>
+              </MagneticButton>
               <Link to="/listings/new"><Button size="lg" variant="secondary"><Plus size={16} aria-hidden="true" /> {t("home.listItem")}</Button></Link>
             </div>
           </Reveal>
@@ -69,8 +73,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* Marquee of categories and professions */}
-      <section aria-hidden="true" className={`${rule} overflow-hidden py-6`}>
+      {/* Marquee */}
+      <section aria-hidden="true" className="overflow-hidden border-y border-border py-6">
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
@@ -83,14 +87,15 @@ export default function Home() {
       </section>
 
       <StatsStrip listings={listings} />
+      <Divider />
 
-      {/* Categories as hairline rows */}
-      <section className={`${rule} mx-auto max-w-6xl px-5 py-24`}>
-        <Reveal>
-          <SectionLabel index="02">{t("home.categories")}</SectionLabel>
-          <h2 className={`mt-6 ${heading}`}>{t("home.categories")}</h2>
-        </Reveal>
-        <div className="mt-14">
+      {/* Categories: heading stays pinned while the rows scroll */}
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
+        <div className="md:sticky md:top-28 md:self-start">
+          <Reveal><SectionLabel index="02">{t("home.categories")}</SectionLabel></Reveal>
+          <WordReveal className={`mt-6 ${heading}`} text={t("home.categories")} />
+        </div>
+        <div>
           {Object.keys(CATEGORY_ICONS).map((c, i) => {
             const Icon = CATEGORY_ICONS[c];
             return (
@@ -107,17 +112,20 @@ export default function Home() {
           })}
         </div>
       </section>
+      <Divider />
 
       <ServiceTiles />
+      <Divider />
 
       <PopularStrip listings={listings} />
+      <Divider />
 
       {/* Featured listings */}
-      <section className={`${rule} mx-auto max-w-6xl px-5 py-24`}>
+      <section className="mx-auto max-w-6xl px-5 py-24">
         <Reveal>
           <SectionLabel index="03">{t("home.featured")}</SectionLabel>
-          <h2 className={`mt-6 ${heading}`}>{t("home.featured")}</h2>
         </Reveal>
+        <WordReveal className={`mt-6 ${heading}`} text={t("home.featured")} />
         {listings.length === 0 ? (
           <p className="mt-10 text-muted">{t("home.noListings")}</p>
         ) : (
@@ -130,20 +138,22 @@ export default function Home() {
           </div>
         )}
       </section>
+      <Divider />
 
       <Testimonials />
+      <Divider />
 
       {/* How it works */}
-      <section className={`${rule} mx-auto max-w-6xl px-5 py-24`}>
+      <section className="mx-auto max-w-6xl px-5 py-24">
         <Reveal>
           <SectionLabel index="04">{t("home.howItWorks")}</SectionLabel>
-          <h2 className={`mt-6 ${heading}`}>{t("home.howItWorks")}</h2>
         </Reveal>
+        <WordReveal className={`mt-6 ${heading}`} text={t("home.howItWorks")} />
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border md:grid-cols-3">
           {steps.map((step, i) => (
             <Reveal key={step} delay={i * 0.1} className="h-full">
               <div className="flex h-full min-h-[260px] flex-col justify-between bg-bg p-8">
-                <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                <span className="font-mono text-sm text-accent">0{i + 1}</span>
                 <p className="mt-16 text-2xl font-medium leading-snug tracking-tight">{step}</p>
               </div>
             </Reveal>

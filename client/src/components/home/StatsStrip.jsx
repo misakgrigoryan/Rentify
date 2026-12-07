@@ -1,32 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
+import { animate, motion, useInView } from "framer-motion";
 import { extra } from "../../lib/extraText.js";
 import { SERVICE_ICONS } from "../../lib/categories.js";
 import api from "../../lib/api.js";
 
-// Counts from 0 up to the target number, once, when it appears
-function CountUp({ to }) {
+// Counts from 0 to the value once the number is on screen
+function CountUp({ to, run }) {
   const [n, setN] = useState(0);
   useEffect(() => {
-    let start;
-    let raf;
-    const duration = 1200;
-    const step = (ts) => {
-      if (!start) start = ts;
-      const p = Math.min((ts - start) / duration, 1);
-      setN(Math.round(to * p));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [to]);
+    if (!run) return;
+    const controls = animate(0, to, {
+      duration: 1.8,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => setN(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [to, run]);
   return <>{n}</>;
 }
 
 export default function StatsStrip({ listings }) {
   const { i18n } = useTranslation();
   const lang = i18n.language;
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-120px" });
   const [total, setTotal] = useState(0);
 
   useEffect(() => {
@@ -36,7 +34,6 @@ export default function StatsStrip({ listings }) {
   }, []);
 
   const cities = new Set(listings.map((l) => l.location)).size;
-
   const stats = [
     { value: total, label: extra("items", lang) },
     { value: cities, label: extra("cities", lang) },
@@ -44,21 +41,21 @@ export default function StatsStrip({ listings }) {
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <section ref={ref} className="mx-auto max-w-6xl px-5 py-16">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border sm:grid-cols-3">
         {stats.map((s, i) => (
           <motion.div
             key={s.label}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            className="rounded-3xl bg-surface p-6 text-center shadow-sm ring-1 ring-border"
+            transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-bg p-8"
           >
-            <p className="text-4xl font-extrabold text-text">
-              <CountUp to={s.value} />{s.suffix || ""}
+            <p className="text-5xl font-medium tracking-[-0.04em] md:text-6xl">
+              <CountUp to={s.value} run={inView} />
             </p>
-            <p className="mt-1 text-sm font-semibold text-muted">{s.label}</p>
+            <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-muted">{s.label}</p>
           </motion.div>
         ))}
       </div>
