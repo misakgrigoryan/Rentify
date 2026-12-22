@@ -1,3 +1,4 @@
+
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
@@ -17,6 +18,7 @@ export default function Privacy() {
           </span>
           <p className="leading-relaxed">{t("privacy.intro")}</p>
         </div>
+        <p>{t("trust.privacy")}</p>
         {SECTIONS.map((key) => (
           <section key={key} className="rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-border">
             <h2 className="text-lg font-extrabold">{t(`privacy.${key}.title`)}</h2>

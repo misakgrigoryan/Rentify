@@ -1,3 +1,4 @@
+import {StaffTools} from "../trust/Trust";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -80,6 +81,7 @@ export default function Admin() {
 
   return (
     <PageShell title={t("admin.title")} subtitle={t(`roles.${user.role}`)}>
+      <StaffTools supervisor={isSuper}/>
       <div className="flex gap-1 rounded-2xl bg-surface p-1.5 shadow-sm ring-1 ring-border">
         {tabs.map((tb) => (
           <button key={tb} onClick={() => { setTab(tb); setItems([]); setMessage(""); }}

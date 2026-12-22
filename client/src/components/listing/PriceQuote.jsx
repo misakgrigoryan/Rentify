@@ -1,3 +1,4 @@
+import {Estimate} from "../../trust/Fx";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Receipt } from "lucide-react";
@@ -30,7 +31,7 @@ export default function PriceQuote({ listing, start, end }) {
         {count} {label} × {Number(listing.price).toLocaleString()} {listing.currency}
       </span>
       <span className="text-lg font-extrabold text-primary">
-        {extra("total", lang)}: {total.toLocaleString()} {listing.currency}
+        {extra("total", lang)}: {total.toLocaleString()} {listing.currency}<Estimate amount={total} currency={listing.currency}/>
       </span>
     </motion.div>
   );

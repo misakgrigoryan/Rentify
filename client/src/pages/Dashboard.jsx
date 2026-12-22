@@ -1,3 +1,4 @@
+import {BookingRecord} from "../trust/Trust";
 import { formatDate } from "../lib/dateFormat.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -168,6 +169,7 @@ export default function Dashboard() {
                     <Calendar size={14} /> {formatDate(b.startDate)} → {formatDate(b.endDate)}
                   </p>
                   {tab === "requests" && <p className="text-sm text-muted">{t("dashboard.from", { name: b.renter.name })}</p>}
+                  <BookingRecord booking={b}/>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={b.status} />

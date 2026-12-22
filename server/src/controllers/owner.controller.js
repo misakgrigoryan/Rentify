@@ -16,6 +16,8 @@ export const getOwnerProfile = async (req, res, next) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    const check = await prisma.identityCheck.findUnique({where:{userId:ownerId}});
+    owner.checked = check?.status==="APPROVED" && check.name===owner.name;
     const listings = await prisma.listing.findMany({
       where: { ownerId, status: "APPROVED" },
       orderBy: { createdAt: "desc" },

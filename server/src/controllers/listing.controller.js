@@ -179,6 +179,7 @@ export const deleteListing = async (req, res, next) => {
     const existing = await findOwnedListing(req, res);
     if (!existing) return;
 
+    if(await prisma.dispute.findFirst({where:{booking:{listingId:existing.id},status:"OPEN"}}))return res.status(409).json({message:"Resolve the open dispute first."});
     await prisma.listing.delete({ where: { id: existing.id } });
 
     res.json({ message: "Listing deleted" });

@@ -1,3 +1,4 @@
+import {useFX,DisplayCurrency} from "../trust/Fx";
 import { SearchTools } from "../discover/Tools";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -21,6 +22,7 @@ import { localized } from "../lib/i18nContent.js";
 
 export default function Products() {
   const { t, i18n } = useTranslation();
+  const {rates}=useFX();
   const [params, write] = useSearchParams();
   const kind = params.get("kind") === "SERVICE" ? "SERVICE" : "ITEM";
   const search = params.get("q") || "";
@@ -117,14 +119,18 @@ export default function Products() {
     });
     const sorted = [...list];
     if (sort === "priceLow" || sort === "priceHigh") {
+      if(rates&&sorted.every(l=>rates[l.currency])){
+        sorted.sort((a,b)=>a.unit.localeCompare(b.unit)||(sort==="priceLow"?1:-1)*(Number(a.price)/rates[a.currency]-Number(b.price)/rates[b.currency]));
+      }else{
       const group = l => (l.currency === "AMD" ? "0" : l.currency) + "/" + l.unit;
       sorted.sort((a,b)=>group(a).localeCompare(group(b)) ||
         (sort === "priceLow" ? 1 : -1) * (Number(a.price)-Number(b.price)));
+      }
     }
     if (sort === "rating") sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     if (sort === "newest") sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return sorted;
-  }, [listings, kind, city, category, search, sort, hasDates, currency, period, i18n.language]);
+  }, [listings, kind, city, category, search, sort, hasDates, rates, currency, period, i18n.language]);
 
   const visible=city==="All"?matches:matches.filter(l=>l.location===city);
   const countText = visible.length===1 ? t(kind==="SERVICE"?"market.service":hasDates?"market.available":"market.item") : kind === "SERVICE"
@@ -226,6 +232,7 @@ export default function Products() {
               </select>
             </label>)}
           </div>
+          <DisplayCurrency/>
           <button className="text-sm text-primary underline" onClick={()=>write(kind==="SERVICE"?{kind}:{})}>{t("market.reset")}</button>
           {kind === "ITEM" && (
             <div className="flex flex-col gap-3 border-t border-border pt-4">
@@ -253,7 +260,7 @@ export default function Products() {
           {map&&!loading&&!error&&<Suspense fallback={<p>{t("common.loading")}</p>}><TownMap rows={matches} city={city} select={setCity}/></Suspense>}
           {error && <p className="mb-3 rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error} <button className="underline" onClick={()=>again(retry+1)}>{t("studio.retry")}</button></p>}
           {!error && <p aria-live="polite" className="mb-4 text-sm font-semibold text-muted">{loading ? t("common.loading") : countText}</p>}
-          {sort.startsWith("price") && (!currency || !period) && <p className="mb-4 text-sm text-muted">{t("market.group")}</p>}
+          {!rates && sort.startsWith("price") && (!currency || !period) && <p className="mb-4 text-sm text-muted">{t("market.group")}</p>}
 
           {loading ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">

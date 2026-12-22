@@ -1,3 +1,4 @@
+import {Estimate} from "../../trust/Fx";
 import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -89,7 +90,7 @@ export default function ListingCard({ listing, index = 0, onRemoved }) {
             </p>
             <span className="mt-4 block border-t border-border pt-3 text-lg font-semibold text-text">
               {Number(listing.price).toLocaleString()} {listing.currency}
-              <span className="text-sm font-normal text-muted"> / {unit}</span>
+              <span className="text-sm font-normal text-muted"> / {unit}</span><Estimate amount={listing.price} currency={listing.currency}/>
             </span>
 
           </div>

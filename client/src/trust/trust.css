@@ -1,0 +1,14 @@
+.trust-box{padding:16px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);margin:14px 0;overflow-wrap:anywhere;min-width:0}
+.trust-box summary{cursor:pointer;font-weight:600}
+.trust-box h2{font-size:20px;font-weight:600}
+.trust-box form,.trust-box article,.trust-box details{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--color-border);margin-top:12px;min-width:0}
+.trust-box p,.trust-box small,.fx-choice small{font-size:13px;color:var(--color-muted);margin:8px 0}
+.trust-box :is(select,textarea,input:not([type=checkbox])),.fx-choice select{display:block;width:100%;min-width:0;padding:10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-bg);font-size:15px}
+.trust-box button{background:var(--fire);color:#151511;font-weight:500;padding:10px 16px;border-radius:24px;cursor:pointer;justify-self:start}
+.trust-box button:disabled{opacity:.55}
+.trust-box code{display:block;font-size:20px;letter-spacing:.1em;margin:12px 0}
+.identity{grid-column:1/-1;margin:0}
+.dash-row:has(.trust-box[open]){display:grid;grid-template-columns:minmax(0,1fr)}
+.fx-choice{display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:500}
+.fx-choice small{margin:0;font-weight:400}
+.fx-value{display:block;font-size:14px;line-height:1.5;font-weight:500;color:var(--color-muted);letter-spacing:normal}

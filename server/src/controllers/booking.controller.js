@@ -9,7 +9,7 @@ const OWNER_NEXT = { PENDING: ["ACCEPTED", "REJECTED"], ACCEPTED: ["ACTIVE"], AC
 const RENTER_NEXT = { PENDING: ["CANCELLED"], ACCEPTED: ["CANCELLED"] };
 
 const bookingInclude = {
-  listing: { select: { id: true, title: true, ownerId: true, price: true, currency: true, unit: true } },
+  listing: { select: { id: true, title: true, kind: true, ownerId: true, price: true, currency: true, unit: true } },
   renter: { select: { id: true, name: true } },
 };
 

@@ -41,6 +41,10 @@ enum BookingStatus {
 }
 
 model User {
+  identityCheck IdentityCheck?
+  conditionNotes ConditionNote[]
+  disputes Dispute[]
+  replies CaseReply[]
   requestsSeenAt DateTime?
   id           Int      @id @default(autoincrement())
   email        String   @unique
@@ -100,6 +104,8 @@ model Listing {
 }
 
 model Booking {
+  notes ConditionNote[]
+  dispute Dispute?
   id        Int           @id @default(autoincrement())
   startDate DateTime
   endDate   DateTime
@@ -202,4 +208,56 @@ model DataRequest {
   message   String?
   status    String   @default("OPEN")
   createdAt DateTime @default(now())
+}
+
+model IdentityCheck {
+  userId    Int      @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  status    String   @default("PENDING")
+  codeHash  String?
+  expires   DateTime
+  reviewer  Int?
+  updatedAt DateTime @updatedAt
+}
+
+model ConditionNote {
+  id        Int      @id @default(autoincrement())
+  bookingId Int
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  stage     String
+  condition String
+  note      String
+  createdAt DateTime @default(now())
+
+  @@unique([bookingId, authorId, stage])
+}
+
+model Dispute {
+  id        Int         @id @default(autoincrement())
+  bookingId Int         @unique
+  booking   Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reason    String
+  status    String      @default("OPEN")
+  decision  String?
+  reviewer  Int?
+  replies   CaseReply[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model CaseReply {
+  id        Int      @id @default(autoincrement())
+  disputeId Int
+  dispute   Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([disputeId])
 }

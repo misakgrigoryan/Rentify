@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -55,6 +56,7 @@ export default function OwnerProfile() {
           </span>
         )}
         <div className="flex-1">
+          {owner.checked && <strong className="text-accent">✓ {t("trust.APPROVED")}</strong>}
           <h1 className="text-3xl font-extrabold">{owner.name}</h1>
           <p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-accent sm:justify-start">
             <Star size={16} />

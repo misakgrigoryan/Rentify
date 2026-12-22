@@ -1,3 +1,4 @@
+import trust from "./routes/trust.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -43,6 +44,7 @@ const authLimiter = rateLimit({
   message: { message: "Too many attempts. Please try again in 15 minutes" },
 });
 
+app.use("/api/trust", trust);
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/listings", listingRoutes);

@@ -132,6 +132,7 @@ export const updateProfile = async (req, res, next) => {
       const name = String(req.body.name).trim();
       if (!name) return res.status(400).json({ message: "Name cannot be empty" });
       data.name = name;
+
     }
     if (req.body.phone !== undefined) {
       const cleanPhone = req.body.phone ? normalizePhone(req.body.phone) : null;
@@ -153,10 +154,11 @@ export const updateProfile = async (req, res, next) => {
       return res.status(400).json({ message: "Nothing to update" });
     }
 
-    const user = await prisma.user.update({
-      where: { id: req.user.id },
-      data,
-      select: publicUserFields,
+    const user = await prisma.$transaction(async tx=>{
+      if(data.name && data.name!==req.user.name){
+        await tx.identityCheck.deleteMany({where:{userId:req.user.id}});
+      }
+      return tx.user.update({where:{id:req.user.id},data,select:publicUserFields});
     });
     res.json({ user });
   } catch (err) {

@@ -1,3 +1,4 @@
+import {Estimate} from "../trust/Fx";
 import {useState,useRef} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Link} from 'react-router-dom'
@@ -51,7 +52,7 @@ function SearchPanel({params,write,store,map,toggle,selected,update}){
     <Link to={'/products/'+l.id} state={{filters:'?'+current}}>{localized(l,'title',i18n.language)} ↗</Link>
    </th>)}</tr></thead><tbody>
    {[
-    ['explore.rate',l=>Number(l.price).toLocaleString()+' '+l.currency+' / '+t(l.unit==='HOUR'?'common.hour':'common.day')],
+    ['explore.rate',l=><>{Number(l.price).toLocaleString()} {l.currency} / {t(l.unit==='HOUR'?'common.hour':'common.day')}<Estimate amount={l.price} currency={l.currency}/></>],
     ['browse.city',l=>l.location],['browse.category',l=>t('categories.'+l.category)],
     ['explore.rating',l=>Number(l.rating)>0?'★ '+l.rating:t('product.noRating')],
     ['detail.description',l=>localized(l,'description',i18n.language)||'—']

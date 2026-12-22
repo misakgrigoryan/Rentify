@@ -1,3 +1,4 @@
+import {Identity} from "../trust/Trust";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ export default function Profile() {
   const [avatar, setAvatar] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const [checkVersion,refreshCheck]=useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -61,6 +63,7 @@ export default function Profile() {
       i18n.changeLanguage(form.language);
       localStorage.setItem("rentify_lang", form.language);
       setIsError(false);
+      refreshCheck(v=>v+1);
       setMessage(t("profile.saved"));
     } catch (err) {
       setIsError(true);
@@ -132,6 +135,7 @@ export default function Profile() {
           <Button type="submit" loading={submitting}>{t("profile.save")}</Button>
         </motion.form>
 
+        <Identity key={checkVersion}/>
         <details className="account-danger">
           <summary>{t("profile.deleteTitle")}</summary>
         <motion.form onSubmit={handleDelete} className="grid gap-4 rounded-3xl border-2 border-danger/30 bg-surface p-8 shadow-sm">
