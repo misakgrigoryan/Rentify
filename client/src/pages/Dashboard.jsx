@@ -7,7 +7,7 @@ import { Pencil, Trash2, MapPin, Calendar } from "lucide-react";
 import Button from "../components/ui/Button.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
-import { Package, Inbox } from "lucide-react";
+import { Package, Inbox, Clock3, CheckCheck, Plus } from "lucide-react";
 import useAuth from "../hooks/useAuth.js";
 import api from "../lib/api.js";
 import { localized } from "../lib/i18nContent.js";
@@ -30,14 +30,8 @@ const barColors = {
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
-  const [params] = useSearchParams();
-  const [tab, setTab] = useState(TABS.includes(params.get("tab")) ? params.get("tab") : "mine");
-
-  // Follow the URL when it changes while the page is already open
-  useEffect(() => {
-    const requested = params.get("tab");
-    if (TABS.includes(requested)) setTab(requested);
-  }, [params]);
+  const [params,write] = useSearchParams();
+  const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "mine";
 
   // Opening the Requests tab marks requests as seen, so the bell badge clears
   useEffect(() => {
@@ -53,16 +47,19 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) return;
     setStatus("loading");
+    let current=true;
     const request =
       tab === "mine" ? api.get("/listings/mine")
       : tab === "requests" ? api.get("/bookings/requests")
       : api.get("/bookings/mine");
     request
       .then((res) => {
+        if(!current)return;
         setItems(res.data.listings || res.data.bookings || []);
         setStatus("ready");
       })
-      .catch(() => setStatus("error"));
+      .catch(() => current && setStatus("error"));
+    return ()=>{current=false};
   }, [user, tab]);
 
   async function deleteListing(id) {
@@ -102,29 +99,26 @@ export default function Dashboard() {
     : tab === "finished" ? items.filter((b) => FINISHED.includes(b.status))
     : items;
 
-  const rowClass = "relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-surface p-5 pl-7 shadow-sm ring-1 ring-border transition-shadow hover:shadow-lg sm:flex-row sm:items-center sm:justify-between";
+  const rowClass = "dash-row relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-surface p-5 pl-7 shadow-sm ring-1 ring-border transition-shadow hover:shadow-lg sm:flex-row sm:items-center sm:justify-between";
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-4xl font-extrabold">{t("dashboard.title")}</h1>
-        <p className="mt-1 text-muted">{t("dashboard.welcome", { name: user.name })}</p>
+      <motion.div className="dash-intro" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+        <div><h1 className="text-4xl font-extrabold">{t("dashboard.title")}</h1>
+        <p className="mt-1 text-muted">{t("dashboard.welcome", { name: user.name })}</p></div>
+        <Link to="/listings/new"><Plus size={19}/>{t("home.listItem")}</Link>
       </motion.div>
 
-      <div className="mt-8 flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1.5 shadow-sm ring-1 ring-border">
-        {TABS.map((id) => (
-          <button
-            key={id}
-            onClick={() => { setTab(id); setItems([]); setStatus("loading"); setMessage(""); }}
-            className={`relative whitespace-nowrap rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${tab === id ? "text-bg" : "text-muted hover:text-text"}`}
-          >
-            {tab === id && (
-              <motion.span layoutId="dash-tab" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />
-            )}
-            <span className="relative">{t(`dashboard.tabs.${id}`)}</span>
-          </button>
-        ))}
+      <div className="dash-switch">
+        {TABS.map((id,i)=>{
+          const Icon=[Package,Inbox,Clock3,CheckCheck][i];
+          return <button key={id} aria-pressed={tab===id} onClick={()=>{
+            if(tab===id)return;
+            setStatus("loading");setMessage("");write({tab:id});
+          }}><Icon size={19}/>{t("dashboard.tabs."+id)}</button>
+        })}
       </div>
+      {status==="ready"&&<h2 className="dash-count">{t("dashboard.tabs."+tab)} <span>{visible.length}</span></h2>}
 
       <AnimatePresence>
         {message && (
@@ -145,9 +139,10 @@ export default function Dashboard() {
           ) : (
             <div className="flex flex-col gap-4">
               {items.map((listing, i) => (
-                <motion.div key={listing.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }} className={rowClass}>
+                <motion.div key={listing.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i,5) * 0.045 }} className={rowClass}>
                   <span className={`absolute inset-y-0 left-0 w-1.5 ${barColors[listing.status] || "bg-primary"}`} />
                   <div>
+                    {listing.imageUrls?.[0] && <img className="dash-thumb" src={listing.imageUrls[0]} alt="" loading="lazy"/>}
                     <Link to={`/products/${listing.id}`} className="font-bold text-text hover:text-primary">{localized(listing, "title", i18n.language)}</Link>
                     <p className="mt-1 flex items-center gap-1 text-sm text-muted"><MapPin size={14} /> {listing.location} · {Number(listing.price).toLocaleString()} {listing.currency} / {listing.unit === "HOUR" ? t("common.hour") : t("common.day")}</p>
                   </div>
@@ -165,7 +160,7 @@ export default function Dashboard() {
         ) : (
           <div className="flex flex-col gap-4">
             {visible.map((b, i) => (
-              <motion.div key={b.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }} className={rowClass}>
+              <motion.div key={b.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i,5) * 0.045 }} className={rowClass}>
                 <span className={`absolute inset-y-0 left-0 w-1.5 ${barColors[b.status] || "bg-primary"}`} />
                 <div>
                   <Link to={`/products/${b.listing.id}`} className="font-bold text-text hover:text-primary">{localized(b.listing, "title", i18n.language)}</Link>

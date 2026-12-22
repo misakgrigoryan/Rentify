@@ -7,11 +7,14 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import ListingCard from "../components/listing/ListingCard.jsx";
 import PageShell from "../components/ui/PageShell.jsx";
 import useAuth from "../hooks/useAuth.js";
+import {localized} from "../lib/i18nContent";
 import api from "../lib/api.js";
 
 export default function Favorites() {
-  const { t } = useTranslation();
+  const { t,i18n } = useTranslation();
   const { user, loading } = useAuth();
+  const [query,search]=useState("");
+  const [kind,filter]=useState("ALL");
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState("loading");
 
@@ -31,6 +34,8 @@ export default function Favorites() {
     );
   }
 
+  const shown=items.filter(item=>(kind==="ALL"||(item.kind||"ITEM")===kind)&&
+    [localized(item,"title",i18n.language),item.title,item.location].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())));
   return (
     <PageShell title={t("favorites.title")}>
       {status === "loading" ? (
@@ -43,11 +48,18 @@ export default function Favorites() {
           <Link to="/products"><Button>{t("home.browseItems")}</Button></Link>
         </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((listing, i) => (
-            <ListingCard key={listing.id} listing={listing} index={i} />
-          ))}
+        <>
+        <div className="saved-tools">
+          <input type="search" aria-label={t("accountUI.saved")} placeholder={t("accountUI.saved")} value={query} onChange={e=>search(e.target.value)}/>
+          {["ALL","ITEM","SERVICE"].map((id,i)=><button key={id} aria-pressed={kind===id} onClick={()=>filter(id)}>{t(["detail.all","browse.tabItems","browse.tabServices"][i])}</button>)}
+          <span aria-live="polite">{shown.length} / {items.length}</span>
         </div>
+        {!shown.length&&<button className="underline" onClick={()=>{search("");filter("ALL")}}>{t("market.reset")}</button>}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((listing, i) => (
+            <ListingCard onRemoved={()=>setItems(old=>old.filter(item=>item.id!==listing.id))} key={listing.id} listing={listing} index={i} />
+          ))}
+        </div></>
       )}
     </PageShell>
   );

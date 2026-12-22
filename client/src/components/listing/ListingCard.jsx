@@ -8,7 +8,7 @@ import { localized } from "../../lib/i18nContent.js";
 import FavoriteButton from "./FavoriteButton.jsx";
 
 // index staggers the entrance. The photo drifts as the card scrolls, and the card glides when a filter moves it.
-export default function ListingCard({ listing, index = 0 }) {
+export default function ListingCard({ listing, index = 0, onRemoved }) {
   const { t, i18n } = useTranslation();
   const route = useLocation();
   const Icon = getCategoryIcon(listing.category);
@@ -76,7 +76,7 @@ export default function ListingCard({ listing, index = 0 }) {
             </span>
           </div>
 
-          <FavoriteButton listingId={listing.id} />
+          <FavoriteButton onRemoved={onRemoved} listingId={listing.id} />
 
           <div className="relative p-4 pt-6">
             <h3 className="font-bold text-text break-words">{title}</h3>

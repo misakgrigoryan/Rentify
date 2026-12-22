@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, Send, Package } from "lucide-react";
+import { MessageCircle, Send, Package, ArrowLeft } from "lucide-react";
 import PageShell from "../components/ui/PageShell.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import useAuth from "../hooks/useAuth.js";
@@ -40,11 +40,15 @@ export default function Messages() {
   const withId = params.get("with") ? Number(params.get("with")) : null;
   const urlListingId = params.get("listing") ? Number(params.get("listing")) : null;
 
+  const [query,search]=useState("");
+  const [sending,setSending]=useState(false);
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const thread=useRef(0);
+  const filtered=conversations.filter(c=>[c.partner.name,c.listing?.title].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())));
   const listRef = useRef(null);
 
   function loadConversations() {
@@ -55,10 +59,12 @@ export default function Messages() {
 
   useEffect(() => {
     if (!user) return;
+    const key=++thread.current;
+    setActive(null);setText("");setMessages([]);setError("");
     loadConversations();
     if (withId) {
       api.get(`/owners/${withId}`)
-        .then((r) => setActive({
+        .then((r) => key===thread.current && setActive({
           partnerId: withId,
           listingId: urlListingId,
           name: r.data.owner.name,
@@ -95,6 +101,8 @@ export default function Messages() {
   }, [messages.length, active]);
 
   function openConversation(c) {
+    if(active?.partnerId===c.partner.id && active?.listingId===c.listingId)return;
+    thread.current++;setMessages([]);setText("");
     setError("");
     setActive({
       partnerId: c.partner.id,
@@ -111,7 +119,8 @@ export default function Messages() {
   async function send(e) {
     e?.preventDefault();
     const body = text.trim();
-    if (!body || !active) return;
+    if (!body || !active || sending) return;
+    const key=thread.current;setSending(true);
     setError("");
     try {
       const res = await api.post("/messages", {
@@ -119,12 +128,13 @@ export default function Messages() {
         listingId: active.listingId,
         body,
       });
-      setMessages((m) => [...m, res.data.message]);
-      setText("");
+      if(key!==thread.current)return;
+      setMessages((m) => m.some(x=>x.id===res.data.message.id)?m:[...m, res.data.message]);
+      setText(current=>current.trim()===body?"":current);
       loadConversations();
     } catch (err) {
-      setError(err.response?.data?.message || t("messages.sendError"));
-    }
+      if(key===thread.current)setError(err.response?.data?.message || t("messages.sendError"));
+    } finally {setSending(false);}
   }
 
   function onKeyDown(e) {
@@ -142,15 +152,17 @@ export default function Messages() {
 
   return (
     <PageShell title={t("messages.title")} subtitle={t("messages.subtitle")}>
-      <div className="grid h-[72vh] min-h-[440px] overflow-hidden rounded-[2rem] bg-surface shadow-2xl shadow-primary/10 ring-1 ring-border md:grid-cols-[320px_1fr]">
+      <div data-open={Boolean(active)} className="inbox-grid grid h-[72vh] min-h-[440px] overflow-hidden rounded-[2rem] bg-surface shadow-2xl shadow-primary/10 ring-1 ring-border md:grid-cols-[320px_1fr]">
 
         {/* Conversation list */}
         <aside className="flex min-h-0 flex-col border-b border-border bg-bg/60 md:border-b-0 md:border-r">
-          <div className="flex-1 overflow-y-auto p-2">
+          <input type="search" className="chat-search" value={query} onChange={e=>search(e.target.value)} aria-label={t("accountUI.search")} placeholder={t("accountUI.search")}/>
+          <div data-lenis-prevent="" className="flex-1 overflow-y-auto p-2">
+            {!filtered.length&&conversations.length>0&&<p className="p-3 text-muted">{t("accountUI.none")}</p>}
             {conversations.length === 0 ? (
               <div className="p-3"><EmptyState icon={MessageCircle} title={t("messages.noConversations")} compact /></div>
             ) : (
-              conversations.map((c, i) => {
+              filtered.map((c, i) => {
                 const isActive = active && active.partnerId === c.partner.id && active.listingId === c.listingId;
                 return (
                   <motion.button
@@ -158,7 +170,7 @@ export default function Messages() {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.03 }}
-                    onClick={() => openConversation(c)}
+                    aria-pressed={Boolean(isActive)} onClick={() => openConversation(c)}
                     className={`mb-1 flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${isActive ? "bg-surface shadow-sm ring-1 ring-primary/30" : "hover:bg-surface/70"}`}
                   >
                     <Avatar user={c.partner} />
@@ -193,6 +205,7 @@ export default function Messages() {
           ) : (
             <>
               <header className="flex items-center gap-3 border-b border-border bg-surface/80 px-5 py-3 backdrop-blur">
+                <button className="p-2 md:hidden" aria-label={t("accountUI.chats")} onClick={()=>{thread.current++;setActive(null);setMessages([]);setText("");}}><ArrowLeft size={21}/></button>
                 <Link to={`/owners/${active.partnerId}`} title={t("messages.viewProfile")} className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 pr-3 transition hover:bg-bg">
                   <Avatar user={{ id: active.partnerId, name: active.name, avatarUrl: active.avatarUrl }} size="h-10 w-10" text="text-sm" />
                   <div className="min-w-0">
@@ -206,7 +219,7 @@ export default function Messages() {
                 </Link>
               </header>
 
-              <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto px-5 py-4">
+              <div data-lenis-prevent="" ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto px-5 py-4">
                 {messages.length === 0 && (
                   <p className="m-auto text-sm text-muted">{t("messages.noMessages")}</p>
                 )}
@@ -231,7 +244,7 @@ export default function Messages() {
                           }`}
                         >
                           <p className="whitespace-pre-wrap break-words leading-relaxed">{m.body}</p>
-                          <p className={`mt-1 text-right text-[10px] ${mine ? "text-bg/70" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
+                          <p className={`mt-1 text-right text-[10px] ${mine ? "text-black/80" : "text-muted"}`}>{timeOf(m.createdAt)}</p>
                         </div>
                       </motion.div>
                     );
@@ -243,7 +256,7 @@ export default function Messages() {
 
               <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-surface p-3">
                 <input
-                  value={text}
+                  aria-label={t("messages.placeholder")} value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={onKeyDown}
                   maxLength={1000}
@@ -253,7 +266,7 @@ export default function Messages() {
                 <motion.button
                   type="submit"
                   whileTap={{ scale: 0.9 }}
-                  disabled={!text.trim()}
+                  disabled={sending || !text.trim()}
                   className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg shadow-lg shadow-primary/30 transition disabled:opacity-40"
                   aria-label={t("messages.send")}
                 >

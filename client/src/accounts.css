@@ -1,0 +1,52 @@
+[data-studio] main:is([data-view=dashboard],[data-view=favorites],[data-view=messages],[data-view=profile]) section{padding-top:clamp(22px,4vw,60px);overflow-wrap:anywhere}
+[data-studio] main:is([data-view=favorites],[data-view=messages],[data-view=profile]) .mt-12{margin-top:24px}
+[data-studio] main[data-view=dashboard] .dash-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;background:#1b1b17;color:#fff9ee;padding:clamp(22px,4vw,54px);border-radius:22px}
+[data-studio] main .dash-intro h1{margin:0 0 12px;padding:0;border:none}
+.dash-intro p{color:#d2cfc5}
+.dash-intro a,.dash-switch button,.saved-tools button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:32px;font-weight:500;line-height:1.35;cursor:pointer}
+.dash-intro a,.dash-switch [aria-pressed=true],.saved-tools [aria-pressed=true]{background:var(--fire);color:#141412}
+.dash-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--color-surface);border-radius:18px;padding:8px;margin:24px 0;border:1px solid var(--color-border)}
+.dash-switch button{border-radius:12px}
+.dash-switch svg{flex:none}
+.dash-switch button:hover,.saved-tools button:hover{box-shadow:inset 0 0 0 1px var(--fire)}
+.dash-count{margin-top:40px;font-weight:600;font-size:1.45rem}
+.dash-count span,.saved-tools span{font:500 14px var(--font-mono);padding:6px 12px;border-radius:18px;background:var(--color-border);vertical-align:middle}
+.dash-row>div{min-width:0;flex-wrap:wrap}
+.dash-thumb{float:left;width:78px;height:70px;object-fit:contain;background:white;border-radius:12px;margin-right:16px}
+.saved-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.saved-tools input,.chat-search{border:1px solid var(--color-border);background:var(--color-surface);border-radius:14px;padding:13px 16px;min-width:0}
+.saved-tools input{flex:1;max-width:470px;margin-right:auto}
+.saved-tools button{border:1px solid var(--color-border);font-size:14px}
+.account-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start;max-width:1050px}
+.account-form>*{min-width:0}
+.account-form>div:first-child{padding:clamp(16px,3vw,36px)}
+.account-form>div:first-child>div:first-child{flex-direction:column;text-align:center}
+.account-form>form{box-shadow:none}
+.account-form input,.account-form select{width:100%;min-width:0}
+.account-danger{grid-column:1/-1;border-top:1px solid var(--color-border);padding-top:20px}
+.account-danger summary{cursor:pointer;color:var(--color-danger);padding:10px 0;font-weight:500}
+.account-danger form{max-width:650px}
+[data-studio] main[data-view=messages] .inbox-grid{height:clamp(450px,70dvh,870px);grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(250px,30%) minmax(0,1fr);border-radius:20px}
+[data-studio] main[data-view=messages] .inbox-grid aside{padding:0;min-width:0;border:none;border-right:1px solid var(--color-border);background:var(--color-surface)}
+.chat-search{margin:14px 14px 6px;font-size:14px;background:var(--color-bg)}
+.inbox-grid aside button[aria-pressed=true]{background:var(--color-bg);box-shadow:inset 3px 0 var(--fire)}
+.inbox-grid>div{background:var(--color-bg);min-width:0}
+.inbox-grid form input{min-width:0}
+.inbox-grid header{background:var(--color-surface)}
+.inbox-grid form button{flex:none}
+.inbox-grid [data-lenis-prevent]{overscroll-behavior:contain}
+@media(max-width:850px){
+ .dash-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash-switch button{padding:12px 5px;font-size:14px;gap:6px}
+ .saved-tools input{flex-basis:100%;max-width:100%}
+ .saved-tools button{padding:10px 12px}
+ .account-form{grid-template-columns:minmax(0,1fr)}
+ .dash-row button{white-space:normal}
+}
+@media(max-width:767px){
+ [data-studio] main[data-view=messages] .inbox-grid{grid-template-columns:minmax(0,1fr);height:68dvh;min-height:350px}
+ .inbox-grid[data-open=true]>aside,.inbox-grid[data-open=false]>div{display:none}
+ .inbox-grid header{padding:10px;gap:4px}
+ .inbox-grid form input{padding-inline:12px}
+ .dash-switch button{flex-direction:column}
+}

@@ -98,7 +98,7 @@ export default function Profile() {
 
   return (
     <PageShell title={t("profile.title")} subtitle={user.email}>
-      <div className="grid max-w-lg gap-8">
+      <div className="account-form">
         <motion.div className="grid gap-5 rounded-3xl bg-surface p-8 shadow-xl shadow-primary/10 ring-1 ring-border">
           <div className="flex items-center gap-5">
             <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary ring-4 ring-surface shadow-md">
@@ -117,6 +117,7 @@ export default function Profile() {
         </motion.div>
 
         <motion.form onSubmit={handleSubmit} className="grid gap-5 rounded-3xl bg-surface p-8 shadow-xl shadow-primary/10 ring-1 ring-border">
+          <h2 className="text-xl font-semibold">{t("accountUI.details")}</h2>
           <Input id="name" name="name" label={t("profile.fullName")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           <Input id="phone" name="phone" label={t("profile.phone")} type="tel" placeholder="+374 77 123 456" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           <div className="flex flex-col gap-1.5">
@@ -131,6 +132,8 @@ export default function Profile() {
           <Button type="submit" loading={submitting}>{t("profile.save")}</Button>
         </motion.form>
 
+        <details className="account-danger">
+          <summary>{t("profile.deleteTitle")}</summary>
         <motion.form onSubmit={handleDelete} className="grid gap-4 rounded-3xl border-2 border-danger/30 bg-surface p-8 shadow-sm">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-danger"><Trash2 size={18} /> {t("profile.deleteTitle")}</h2>
@@ -138,7 +141,7 @@ export default function Profile() {
           </div>
           <Input id="deletePassword" name="deletePassword" label={t("profile.deletePassword")} type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} required />
           <Button type="submit" variant="danger" loading={deleting} disabled={!deletePassword}>{t("profile.deleteButton")}</Button>
-        </motion.form>
+        </motion.form></details>
       </div>
     </PageShell>
   );
