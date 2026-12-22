@@ -1,0 +1,51 @@
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(420px,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.detail-grid>*{min-width:0;overflow-wrap:anywhere}
+.detail-copy{padding-block:26px;max-width:64ch}
+.detail-copy h2,.host-tabs h2{font-size:1.45rem;font-weight:600}
+.detail-copy p{white-space:pre-line;line-height:1.7;color:var(--color-muted);margin-top:10px}
+.detail-panel>div:first-of-type{margin-top:16px}
+[data-studio] main .detail-panel h1{font-size:clamp(30px,3.6vw,56px);border:none;padding:0;letter-spacing:-.04em;margin:20px 0 6px}
+.detail-panel form button[type=submit]{white-space:normal;height:auto;min-height:48px}
+.detail-panel form input,.detail-panel input[type=datetime-local]{min-width:0;width:100%}
+.detail-panel form>div,.detail-panel form{min-width:0}
+.cover-shot{background:#fff;border:1px solid var(--color-border);width:100%;aspect-ratio:1.22;position:relative;display:grid;place-items:center;border-radius:22px;color:#242421;cursor:zoom-in;overflow:hidden}
+.cover-shot:disabled{cursor:auto;color:#cc470f}
+.cover-shot img{position:absolute;inset:0;width:100%;height:100%;padding:5%;object-fit:contain}
+.cover-shot img+svg{position:absolute;bottom:16px;right:16px;color:white;background:#181813;padding:12px;border-radius:50%;width:46px;height:46px}
+.photo-nav,.photo-strip{display:flex;align-items:center;gap:10px;margin-top:14px}
+.photo-nav{justify-content:center;font:500 14px var(--font-mono)}
+.photo-nav button,.photo-strip button{display:grid;place-items:center;cursor:pointer;flex:none;border:1px solid var(--color-border);border-radius:50%;width:44px;height:44px}
+.photo-nav button:hover,.photo-strip button[aria-pressed=true]{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire)}
+.photo-strip{overflow:auto;padding:4px}
+.photo-strip button{width:80px;height:70px;background:white;color:#191914;border-radius:12px}
+.photo-strip img{width:74px;height:60px;object-fit:contain}
+.photo-deck dialog{margin:auto;background:#171715;color:white;max-width:100%;max-height:100%;width:100%;height:100dvh}
+.photo-deck dialog::backdrop{background:#171715}
+.photo-deck dialog .photo-nav{height:70px;margin:0;gap:8px}
+.full-shot{height:calc(100dvh - 70px);overflow:auto;display:grid;place-items:center;overscroll-behavior:contain}
+.full-shot img{max-width:100%;height:100%;min-height:0;width:100%;object-fit:contain}
+.full-shot.enlarged{display:block}
+.full-shot.enlarged img{max-width:none;width:200%;height:200%}
+html:has(.photo-deck dialog[open]){overflow:hidden}
+.host-link{display:flex;align-items:center;margin-top:20px;padding:14px 0;gap:14px;border-block:1px solid var(--color-border)}
+.host-link img,.host-link>span:first-child{width:46px;height:46px;object-fit:cover;display:grid;place-items:center;background:var(--fire);color:#181813;border-radius:50%;font-size:22px}
+.host-link small{display:block;color:var(--color-muted)}
+.host-link>span:last-child{margin-left:auto;font-size:22px}
+.host-link:hover strong{text-decoration:underline}
+[data-studio] main .host-banner{background:#1b1b17;color:#fff9ee;--color-accent:#ff8856;position:relative;overflow:hidden}
+.host-banner:after{content:"";position:absolute;pointer-events:none;right:-70px;top:-150px;width:370px;height:370px;border-radius:50%;border:1px solid #ffffff33;box-shadow:0 0 0 44px #ffffff08,0 0 0 88px #ffffff06}
+[data-studio] main .host-banner h1{border:none;margin:0;padding:0;font-size:clamp(30px,4vw,58px)}
+.host-banner>div{min-width:0}
+.host-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:38px}
+.host-tabs h2{margin-right:auto}
+.host-tabs button{border-radius:30px;padding:10px 16px;border:1px solid var(--color-border);cursor:pointer}
+.host-tabs button[aria-pressed=true]{background:var(--fire);color:#171713}
+@media(max-width:940px){
+ .detail-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .detail-media{display:contents}
+ .detail-copy{grid-row:3;padding:6px 0}
+ .cover-shot{max-height:440px}
+ .host-tabs h2{width:100%}
+ .host-tabs button{padding:9px 12px;font-size:14px}
+ .detail-panel input[type=datetime-local]{padding-inline:6px}
+}

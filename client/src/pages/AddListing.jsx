@@ -17,7 +17,7 @@ const CATEGORY_RE = /^[\p{L}\p{N} -]{2,40}$/u;
 
 const emptyForm = {
   kind: "ITEM", title: "", description: "", price: "", currency: "AMD", unit: "DAY",
-  category: "Tools", customCategory: "", location: "", imageUrl: "",
+  category: "Tools", customCategory: "", location: "", imageUrls: [],
   titleHy: "", titleRu: "", descriptionHy: "", descriptionRu: "",
 };
 
@@ -37,6 +37,7 @@ export default function AddListing() {
   const [form, setForm] = useState(emptyForm);
   const [ready, setReady] = useState(!isEdit);
   const [error, setError] = useState("");
+  const [uploading,setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function AddListing() {
           currency: l.currency, unit: l.unit,
           category: known ? l.category : OTHER,
           customCategory: known ? "" : l.category,
-          location: l.location, imageUrl: l.imageUrls?.[0] || "",
+          location: l.location, imageUrls: l.imageUrls || [],
           titleHy: l.titleHy || "", titleRu: l.titleRu || "",
           descriptionHy: l.descriptionHy || "", descriptionRu: l.descriptionRu || "",
         });
@@ -69,6 +70,7 @@ export default function AddListing() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if(uploading || submitting)return;
     setError("");
     const category = form.category === OTHER ? form.customCategory.trim() : form.category;
     if (!CATEGORY_RE.test(category)) {
@@ -80,7 +82,7 @@ export default function AddListing() {
       kind: form.kind,
       title: form.title, description: form.description, price: form.price,
       currency: form.currency, unit: form.unit, category, location: form.location,
-      imageUrls: form.imageUrl ? [form.imageUrl] : [],
+      imageUrls: form.imageUrls,
       titleHy: form.titleHy, titleRu: form.titleRu,
       descriptionHy: form.descriptionHy, descriptionRu: form.descriptionRu,
     };
@@ -169,7 +171,14 @@ export default function AddListing() {
         )}
 
         <Input id="location" name="location" label={t("listingForm.location")} value={form.location} onChange={handleChange} required />
-        <ImageUpload value={form.imageUrl} onChange={(url) => setForm({ ...form, imageUrl: url })} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {form.imageUrls.map((url,i)=><div key={i} className="grid gap-2">
+            <ImageUpload value={url} onChange={()=>setForm(f=>({...f,imageUrls:f.imageUrls.filter((_,j)=>j!==i)}))}/>
+            {i===0?<strong className="text-sm">{t("detail.cover")}</strong>:
+              <button type="button" className="text-sm text-primary underline" onClick={()=>setForm(f=>({...f,imageUrls:[url,...f.imageUrls.filter((_,j)=>j!==i)]}))}>{t("detail.choose")}</button>}
+          </div>)}
+          <ImageUpload key="add" onBusy={setUploading} onChange={url=>setForm(f=>({...f,imageUrls:[...f.imageUrls,url]}))}/>
+        </div>
 
         <div className="grid gap-5 rounded-2xl bg-bg p-5">
           <p className="text-sm font-bold text-primary">{t("listingForm.translationsTitle")}</p>
@@ -189,7 +198,7 @@ export default function AddListing() {
         {error && <p className="rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error}</p>}
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" loading={submitting}>{isEdit ? t("listingForm.saveChanges") : t("listingForm.publish")}</Button>
+          <Button type="submit" disabled={uploading} loading={submitting}>{isEdit ? t("listingForm.saveChanges") : t("listingForm.publish")}</Button>
           {isEdit && <Link to="/dashboard"><Button type="button" variant="secondary">{t("common.cancel")}</Button></Link>}
         </div>
       </motion.form>

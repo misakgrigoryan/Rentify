@@ -7,16 +7,18 @@ import ListingCard from "../components/listing/ListingCard.jsx";
 import useAuth from "../hooks/useAuth.js";
 import api from "../lib/api.js";
 
-const GRADIENTS = ["from-primary to-[#8f3b25]", "from-zinc-500 to-zinc-800", "from-zinc-600 to-zinc-900", "from-zinc-400 to-zinc-700"];
+import "./detail.css";
 
 export default function OwnerProfile() {
   const { t } = useTranslation();
   const { user: me } = useAuth();
   const { id } = useParams();
+  const [filter,setFilter]=useState("ALL");
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
 
   useEffect(() => {
+    setFilter("ALL");
     setStatus("loading");
     api.get(`/owners/${id}`)
       .then((res) => { setData(res.data); setStatus("ready"); })
@@ -36,7 +38,7 @@ export default function OwnerProfile() {
   const owner = data.owner;
   const isMe = me && me.id === owner.id;
   const letter = (owner.name || "?").trim().charAt(0).toUpperCase();
-  const gradient = GRADIENTS[owner.id % GRADIENTS.length];
+  const shown=data.listings.filter(l=>filter==="ALL" || (l.kind||"ITEM")===filter);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -44,11 +46,11 @@ export default function OwnerProfile() {
         <ArrowLeft size={16} /> {t("product.backToBrowse")}
       </Link>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-5 rounded-3xl bg-surface p-8 text-center shadow-sm ring-1 ring-border sm:flex-row sm:items-center sm:text-left">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="host-banner flex flex-col items-center gap-5 rounded-3xl bg-surface p-8 text-center shadow-sm ring-1 ring-border sm:flex-row sm:items-center sm:text-left">
         {owner.avatarUrl ? (
           <img src={owner.avatarUrl} alt={owner.name} className="h-28 w-28 shrink-0 rounded-full object-cover ring-4 ring-primary/20 shadow-lg" />
         ) : (
-          <span className={`flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-4xl font-extrabold text-bg shadow-lg`}>
+          <span className={`flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-primary text-4xl font-extrabold text-bg shadow-lg`}>
             {letter || <UserRound size={40} />}
           </span>
         )}
@@ -56,7 +58,7 @@ export default function OwnerProfile() {
           <h1 className="text-3xl font-extrabold">{owner.name}</h1>
           <p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-accent sm:justify-start">
             <Star size={16} />
-            {data.average !== null ? `${data.average} (${data.reviewCount})` : t("product.noRating")}
+            {data.reviewCount && data.average != null ? `${data.average} (${data.reviewCount})` : t("product.noRating")}
           </p>
           {me && !isMe && (
             <Link to={`/messages?with=${owner.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-bg shadow-lg shadow-primary/30">
@@ -66,8 +68,13 @@ export default function OwnerProfile() {
         </div>
       </motion.div>
 
+      <div className="host-tabs">
+        <h2>{t("detail.listings")} ({shown.length})</h2>
+        {["ALL","ITEM","SERVICE"].map((key,i)=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{t(["detail.all","browse.tabItems","browse.tabServices"][i])}</button>)}
+      </div>
+      {!shown.length&&<p className="mt-6 text-muted">{t("detail.empty")}</p>}
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {data.listings.map((listing, i) => (
+        {shown.map((listing, i) => (
           <ListingCard key={listing.id} listing={listing} index={i} />
         ))}
       </div>

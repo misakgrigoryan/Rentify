@@ -13,8 +13,8 @@ import MobileBookBar from "../components/listing/MobileBookBar.jsx";
 import BookingWheels from "../components/listing/BookingWheels.jsx";
 import ShareButton from "../components/listing/ShareButton.jsx";
 import PriceQuote from "../components/listing/PriceQuote.jsx";
-import ImageZoom from "../components/listing/ImageZoom.jsx";
-import Product3D from "../components/listing/Product3D.jsx";
+import "./detail.css";
+import Gallery from "../components/listing/Gallery.jsx";
 import BackButton from "../components/ui/BackButton.jsx";
 import useAuth from "../hooks/useAuth.js";
 import { getCategoryIcon } from "../lib/categories.js";
@@ -91,29 +91,30 @@ export default function ProductDetails() {
     <section className="mx-auto max-w-6xl px-4 py-10">
       <BackButton />
       <MobileBookBar listing={listing} user={user} />
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex h-80 items-center justify-center overflow-hidden rounded-3xl bg-accent/20 shadow-sm ring-1 ring-border sm:h-[420px]">
-          {listing.imageUrls?.[0] ? (
-            <Product3D image={listing.imageUrls?.[0]} layoutId={`listing-photo-${listing.id}`} title={title} price={listing.price} currency={listing.currency} location={listing.location} unitLabel={listing.unit === "HOUR" ? t("common.hour") : t("common.day")} />
-          ) : (
-            <Icon size={120} className="text-primary" />
-          )}
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }}>
+      <div className="detail-grid">
+        <div className="detail-media">
+          <Gallery key={id} photos={listing.imageUrls} title={title} Icon={Icon}/>
+          {description&&<div className="detail-copy"><h2>{t("detail.description")}</h2><p>{description}</p></div>}
+        </div>
+        <motion.div className="detail-panel" initial={{opacity:0}} animate={{opacity:1}}>
           <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{t(`categories.${listing.category}`)}</span>
           <div className="flex flex-wrap items-center gap-2"><FavoriteButton listingId={listing.id} inline /><ShareButton title={title} /></div>
           <h1 className="mt-3 text-4xl font-extrabold leading-tight">{title}</h1>
-          <p className="mt-2 flex items-center gap-1 text-muted"><MapPin size={16} /> {listing.location} · {t("product.listedBy")} <Link to={`/owners/${listing.owner?.id}`} className="font-semibold text-primary underline">{listing.owner?.name}</Link></p>
+          <p className="mt-3 flex items-center gap-2 text-muted"><MapPin size={17}/>{listing.location}</p>
+          {listing.owner&&<Link className="host-link" to={"/owners/"+listing.owner.id}>
+            {listing.owner.avatarUrl?<img src={listing.owner.avatarUrl} alt=""/>:<span>{listing.owner.name?.[0]}</span>}
+            <div><small>{t("product.listedBy")}</small><strong>{listing.owner.name}</strong></div>
+            <span aria-hidden="true">↗</span>
+          </Link>}
           <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent">
             <Star size={16} />
-            {average !== null ? t("product.averageLine", { stars: stars(average), average, count: reviews.length }) : t("product.noRating")}
+            {reviews.length && average != null ? t("product.averageLine", { stars: stars(average), average, count: reviews.length }) : t("product.noRating")}
           </p>
           <p className="mt-5 text-4xl font-extrabold text-primary">
             {Number(listing.price).toLocaleString()} {listing.currency}
             <span className="text-base font-normal text-muted"> / {unit}</span>
           </p>
-          <p className="mt-5 whitespace-pre-line leading-relaxed text-text/80">{description}</p>
+
           {user && user.id !== listing.ownerId && (<Link to={`/messages?with=${listing.owner?.id}&listing=${listing.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-bold text-primary shadow-sm ring-1 ring-primary/40 hover:bg-primary hover:text-bg">{t("messages.messageOwner")}</Link>)}
 
           {user && user.id !== listing.ownerId && <ReportButton listingId={listing.id} />}
@@ -145,11 +146,12 @@ export default function ProductDetails() {
 </div>
                   <DateField id="startDate" name="startDate" label={t("product.from")} value={dates.startDate} onChange={(e) => setDates({ ...dates, startDate: e.target.value })} required />
                   <DateField id="endDate" name="endDate" label={t("product.to")} value={dates.endDate} onChange={(e) => setDates({ ...dates, endDate: e.target.value })} required />
+                  {dates.startDate && dates.endDate && new Date(dates.startDate)>=new Date(dates.endDate) && <p role="alert" className="text-danger">{t("market.range")}</p>}
                   <PriceQuote listing={listing} start={dates.startDate} end={dates.endDate} />
                   {message && (
                     <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`rounded-2xl p-3 text-sm ${isError ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>{message}</motion.p>
                   )}
-                  <Button type="submit" loading={submitting} className="w-full">{t("product.sendRequest")}</Button>
+                  <Button type="submit" disabled={Boolean(dates.startDate && dates.endDate && new Date(dates.startDate)>=new Date(dates.endDate))} loading={submitting} className="w-full">{t("product.sendRequest")}</Button>
                 </form>
               </Card>
             )}

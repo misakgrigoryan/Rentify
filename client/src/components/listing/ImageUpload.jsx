@@ -5,7 +5,7 @@ import api from "../../lib/api.js";
 
 // Lets the owner pick a photo from the phone's gallery or camera.
 // The photo is uploaded through our server, and its web address is passed back up.
-export default function ImageUpload({ value, onChange }) {
+export default function ImageUpload({ value, onChange, onBusy }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +24,7 @@ export default function ImageUpload({ value, onChange }) {
     if (!file) return;
     setError("");
     setBusy(true);
+    onBusy?.(true);
     try {
       const dataUrl = await readFile(file);
       const res = await api.post("/uploads", { image: dataUrl });
@@ -32,6 +33,7 @@ export default function ImageUpload({ value, onChange }) {
       setError(err.response?.data?.message || t("upload.error"));
     } finally {
       setBusy(false);
+      onBusy?.(false);
       e.target.value = "";
     }
   }
@@ -52,10 +54,10 @@ export default function ImageUpload({ value, onChange }) {
           </button>
         </div>
       ) : (
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-primary/40 bg-bg p-6 text-center text-sm font-semibold text-primary hover:border-primary">
+        <label className="focus-within:ring-2 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-primary/40 bg-bg p-6 text-center text-sm font-semibold text-primary hover:border-primary">
           <ImagePlus size={28} />
           {busy ? t("upload.uploading") : t("upload.choose")}
-          <input type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={busy} className="hidden" />
+          <input type="file" accept="image/*" onChange={handleFile} disabled={busy} className="sr-only" />
         </label>
       )}
       {error && <p className="rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error}</p>}
