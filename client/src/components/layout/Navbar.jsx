@@ -36,7 +36,10 @@ export default function Navbar() {
   }, [open]);
 
   const isAdmin = user?.role === "SUPER_ADMIN" || user?.role === "MODERATOR";
-  const links = [
+  const links = !user && !["/login","/register"].includes(location.pathname) ? [
+    {to:"/products",label:t("nav.browse")},
+    {to:"/listings/new",label:t("home.listItem")},
+  ] : [
     { to: "/products", label: t("nav.browse") },
     { to: "/dashboard", label: t("nav.dashboard") },
     { to: "/favorites", label: t("nav.favorites") },

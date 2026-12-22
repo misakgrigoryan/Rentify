@@ -1,6 +1,6 @@
 import DateField from "../components/ui/DateField.jsx";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { MapPin, Star, CalendarPlus } from "lucide-react";
@@ -32,7 +32,9 @@ export default function ProductDetails() {
   const { user } = useAuth();
   const [listing, setListing] = useState(null);
   const [status, setStatus] = useState("loading");
+  const filters = new URLSearchParams(useLocation().state?.filters);
   const [dates, setDates] = useState({ startDate: "", endDate: "" });
+  const [preview, setPreview] = useState({start:filters.get("start")||"",end:filters.get("end")||""});
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -117,13 +119,23 @@ export default function ProductDetails() {
           {user && user.id !== listing.ownerId && <ReportButton listingId={listing.id} />}
 
 
+          {!isOwner && listing.kind!=="SERVICE" && <p className="mt-6 border-l-2 border-primary pl-3 text-sm text-muted">{t("market.safety")}</p>}
           <div className="mt-8">
             {isOwner ? (
               <p className="text-sm text-muted">{t("product.yourListing")}</p>
             ) : !user ? (
-              <p className="text-sm text-muted">
-                <Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("product.loginToBook")}
-              </p>
+              <div className="grid gap-4 rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-xl font-semibold">{t("market.estimate")}</h2>
+                {["start","end"].map(key=><Input key={key} type="datetime-local"
+                  label={t(key==="start"?"product.from":"product.to")}
+                  value={preview[key]} min={key==="end"?preview.start:undefined}
+                  onChange={e=>setPreview({...preview,[key]:e.target.value})}/>)}
+                {preview.start && preview.end && preview.start>=preview.end &&
+                  <p role="alert" className="text-sm text-danger">{t("market.range")}</p>}
+                <PriceQuote listing={listing} start={preview.start} end={preview.end}/>
+                <p className="text-sm text-muted">{t("market.note")}</p>
+                <Link to="/login" className="rounded-full bg-primary py-3 px-4 text-center font-medium">{t("product.loginToBook")}</Link>
+              </div>
             ) : (
               <Card>
                 <form onSubmit={handleBook} className="flex flex-col gap-3">

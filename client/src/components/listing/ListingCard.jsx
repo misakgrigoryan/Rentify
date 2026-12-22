@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { MapPin, Star } from "lucide-react";
@@ -10,6 +10,7 @@ import FavoriteButton from "./FavoriteButton.jsx";
 // index staggers the entrance. The photo drifts as the card scrolls, and the card glides when a filter moves it.
 export default function ListingCard({ listing, index = 0 }) {
   const { t, i18n } = useTranslation();
+  const route = useLocation();
   const Icon = getCategoryIcon(listing.category);
   const image = listing.imageUrls?.[0];
   const unit = listing.unit === "HOUR" ? t("common.hour") : t("common.day");
@@ -41,10 +42,10 @@ export default function ListingCard({ listing, index = 0 }) {
       layout
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.07, type: "spring", stiffness: 200, damping: 20 }}
+      transition={{ delay: Math.min(index,4) * 0.045, type: "spring", stiffness: 200, damping: 20 }}
       className="h-full [perspective:900px]"
     >
-      <Link to={`/products/${listing.id}`} className="group block h-full">
+      <Link state={route.pathname==="/products"?{filters:route.search}:undefined} to={`/products/${listing.id}`} className="group block h-full">
         <motion.div
           onPointerMove={onMove}
           onPointerLeave={onLeave}
@@ -78,18 +79,18 @@ export default function ListingCard({ listing, index = 0 }) {
           <FavoriteButton listingId={listing.id} />
 
           <div className="relative p-4 pt-6">
-            <span className="absolute -top-5 right-4 rounded-2xl bg-primary px-3 py-1.5 text-sm font-extrabold text-white shadow-lg transition-transform duration-500 group-hover:-translate-y-1">
-              {Number(listing.price).toLocaleString()} {listing.currency}
-              <span className="font-normal opacity-80"> / {unit}</span>
-            </span>
+            <h3 className="font-bold text-text break-words">{title}</h3>
 
-            <h3 className="font-bold text-text">{title}</h3>
-            <span aria-hidden="true" className="mt-2 block h-0.5 w-10 rounded-full bg-text" />
             <p className="mt-2 flex items-center gap-1 text-sm text-muted">
               <MapPin size={14} aria-hidden="true" /> {listing.location}
               <span className="mx-1">·</span>
               <Star size={14} className="text-accent" aria-hidden="true" /> {listing.rating ? listing.rating : t("common.new")}
             </p>
+            <span className="mt-4 block border-t border-border pt-3 text-lg font-semibold text-text">
+              {Number(listing.price).toLocaleString()} {listing.currency}
+              <span className="text-sm font-normal text-muted"> / {unit}</span>
+            </span>
+
           </div>
         </motion.div>
       </Link>

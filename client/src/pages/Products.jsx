@@ -15,51 +15,57 @@ const SERVICE_CATEGORIES = Object.keys(SERVICE_ICONS);
 
 const selectClass = "w-full rounded-2xl border-2 border-border bg-surface px-4 py-2.5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15";
 
-// Reads "02.10.2026" or "02.10.2026 10:00" (day.month.year, optional time). Returns a Date or null.
-function parseTyped(text) {
-  const m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[ T]+(\d{1,2}):(\d{2}))?\s*$/.exec(text || "");
-  if (!m) return null;
-  const [, d, mo, y, h = "0", mi = "0"] = m;
-  const date = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
-  if (date.getDate() !== Number(d) || date.getMonth() !== Number(mo) - 1) return null;
-  return date;
-}
+import { localized } from "../lib/i18nContent.js";
 
 export default function Products() {
-  const { t } = useTranslation();
-  const [params] = useSearchParams();
-
-  // Links from Home can open Browse already on Services, or on a given profession
-  const startKind = params.get("kind") === "SERVICE" ? "SERVICE" : "ITEM";
-  const startCategory = params.get("category") || "All";
-
-  const [kind, setKind] = useState(startKind);
-  const [search, setSearch] = useState(params.get("q") || "");
-  const [category, setCategory] = useState(startCategory);
-  const [city, setCity] = useState("All");
-  const [sort, setSort] = useState("newest");
-  const [dates, setDates] = useState({ start: "", end: "" });
+  const { t, i18n } = useTranslation();
+  const [params, write] = useSearchParams();
+  const kind = params.get("kind") === "SERVICE" ? "SERVICE" : "ITEM";
+  const search = params.get("q") || "";
+  const category = params.get("category") || "All";
+  const city = params.get("city") || "All";
+  const sort = params.get("sort") || "newest";
+  const currency = params.get("currency") || "";
+  const period = params.get("period") || "";
+  const dates = { start: params.get("start") || "", end: params.get("end") || "" };
+  function change(fields) {
+    const next = new URLSearchParams(params);
+    for (const [k,v] of Object.entries(fields)) {
+      if (!v || v === "All" || (k==="sort" && v==="newest")) next.delete(k);
+      else next.set(k,v);
+    }
+    write(next,{replace:true,preventScrollReset:true});
+  }
+  const setCategory = category => change({category});
+  const setCity = city => change({city});
+  const setSearch = q => change({q});
+  const setSort = sort => change({sort});
+  const setDates = dates => change(dates);
+  const [retry,again] = useState(0);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const startDate = parseTyped(dates.start);
-  const endDate = parseTyped(dates.end);
-  const hasDates = Boolean(startDate && endDate && endDate > startDate);
+  const startDate = new Date(dates.start);
+  const endDate = new Date(dates.end);
+  const hasDates = kind === "ITEM" && endDate > startDate;
   const pills = kind === "SERVICE" ? SERVICE_CATEGORIES : ITEM_CATEGORIES;
   const icons = kind === "SERVICE" ? SERVICE_ICONS : CATEGORY_ICONS;
 
   function switchKind(next) {
-    setKind(next);
-    setCategory("All");
+    if(next!==kind) write(next==="SERVICE"?{kind:next}:{});
   }
 
   useEffect(() => {
     setLoading(true);
+    setError("");
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const timer = setTimeout(() => {
     let request;
     if (hasDates) {
       request = api.get("/listings/available", {
-        params: {
+        signal, params: {
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
         },
@@ -68,20 +74,22 @@ export default function Products() {
       const q = { kind };
       if (search) q.search = search;
       if (category !== "All") q.category = category;
-      request = api.get("/listings", { params: q });
+      request = api.get("/listings", { params: q, signal });
     }
     request
       .then((res) => {
-        setListings(res.data.listings);
+        if(!signal.aborted) setListings(res.data.listings);
         setError("");
       })
-      .catch((err) => setError(err.response?.data?.message || t("browse.loadError")))
-      .finally(() => setLoading(false));
-  }, [search, category, kind, dates.start, dates.end, t]);
+      .catch((err) => !signal.aborted && setError(err.response?.data?.message || t("browse.loadError")))
+      .finally(() => !signal.aborted && setLoading(false));
+    }, search ? 200 : 0);
+    return () => {clearTimeout(timer);controller.abort()};
+  }, [search, category, kind, dates.start, dates.end, t, retry]);
 
   const cities = useMemo(
-    () => [...new Set(listings.map((l) => l.location))].sort(),
-    [listings]
+    () => [...new Set([...(city==="All"?[]:[city]),...listings.map((l) => l.location)])].sort(),
+    [listings,city]
   );
 
   // Keep only the chosen kind (items or services), then apply the other filters
@@ -90,18 +98,21 @@ export default function Products() {
       const byKind = (l.kind || "ITEM") === kind;
       const byCity = city === "All" || l.location === city;
       const byCategory = category === "All" || l.category === category;
-      const byTitle = !hasDates || l.title.toLowerCase().includes(search.toLowerCase());
-      return byKind && byCity && byCategory && byTitle;
+      const byTitle = !hasDates || [l.title,localized(l,"title",i18n.language)].some(v=>v?.toLowerCase().includes(search.toLowerCase()));
+      return (!currency || l.currency===currency) && (!period || l.unit===period) && byKind && byCity && byCategory && byTitle;
     });
     const sorted = [...list];
-    if (sort === "priceLow") sorted.sort((a, b) => Number(a.price) - Number(b.price));
-    if (sort === "priceHigh") sorted.sort((a, b) => Number(b.price) - Number(a.price));
+    if (sort === "priceLow" || sort === "priceHigh") {
+      const group = l => (l.currency === "AMD" ? "0" : l.currency) + "/" + l.unit;
+      sorted.sort((a,b)=>group(a).localeCompare(group(b)) ||
+        (sort === "priceLow" ? 1 : -1) * (Number(a.price)-Number(b.price)));
+    }
     if (sort === "rating") sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     if (sort === "newest") sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return sorted;
-  }, [listings, kind, city, category, search, sort, hasDates]);
+  }, [listings, kind, city, category, search, sort, hasDates, currency, period, i18n.language]);
 
-  const countText = kind === "SERVICE"
+  const countText = visible.length===1 ? t(kind==="SERVICE"?"market.service":hasDates?"market.available":"market.item") : kind === "SERVICE"
     ? t("browse.servicesCount", { count: visible.length })
     : hasDates
       ? t("browse.itemsFoundFree", { count: visible.length })
@@ -116,9 +127,9 @@ export default function Products() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
-      <div className="sticky top-16 z-30 -mx-4 bg-bg/90 px-4 pb-4 pt-2 backdrop-blur-xl">
+      <div className="relative -mx-4 bg-bg/90 px-4 pb-4 pt-2 backdrop-blur-xl">
         <motion.h1 initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-4xl font-extrabold">
-          {t("browse.title")}
+          {t(kind==="SERVICE"?"browse.tabServices":"browse.title")}
         </motion.h1>
 
         {/* Items / Services switch */}
@@ -130,7 +141,7 @@ export default function Products() {
           <button
             key={value}
             onClick={() => switchKind(value)}
-            className={`relative flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${kind === value ? "text-bg" : "text-muted hover:text-text"}`}
+            className={`relative flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-colors ${kind === value ? "text-black" : "text-muted hover:text-text"}`}
           >
             {kind === value && (
               <motion.span layoutId="kind-switch" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 350, damping: 30 }} />
@@ -153,7 +164,7 @@ export default function Products() {
               whileTap={{ scale: 0.94 }}
               onClick={() => setCategory(c)}
               className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-colors ${
-                active ? "text-bg ring-primary" : "bg-surface text-text ring-border hover:ring-primary"
+                active ? "text-black ring-primary" : "bg-surface text-text ring-border hover:ring-primary"
               }`}
             >
               {active && (
@@ -168,18 +179,18 @@ export default function Products() {
         })}
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-[260px_1fr]">
+      <div className="mt-8 grid gap-6 md:grid-cols-[285px_minmax(0,1fr)]">
         <aside className="flex h-fit flex-col gap-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-border">
           <div className="relative">
             <Search size={18} className="absolute left-3 top-[38px] text-muted" />
             <div className="pl-9">
-              <Input id="search" label={t("browse.search")} placeholder={t("browse.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input id="search" label={t("browse.search")} placeholder={t(kind==="SERVICE"?"browse.profession":"browse.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-sm font-bold"><MapPin size={16} /> {t("browse.city")}</span>
-            <select value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
+            <select aria-label={t("browse.city")} value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
               <option value="All">{t("browse.allCities")}</option>
               {cities.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -187,16 +198,28 @@ export default function Products() {
 
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-sm font-bold"><ArrowUpDown size={16} /> {t("browse.sort")}</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className={selectClass}>
+            <select aria-label={t("browse.sort")} value={sort} onChange={(e) => setSort(e.target.value)} className={selectClass}>
               {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
 
+          <div className="grid grid-cols-2 gap-2">
+            {["currency","period"].map(field=><label key={field} className="min-w-0">{t("market."+field)}
+              <select className="w-full mt-2 rounded-xl border border-border bg-surface p-2" value={field==="currency"?currency:period} onChange={e=>change({[field]:e.target.value})}>
+                <option value="">{t("market.all")}</option>
+                {(field==="currency"?["AMD","USD","EUR","RUB"]:["HOUR","DAY"]).map(v=><option key={v} value={v}>{field==="currency"?v:t("common."+v.toLowerCase())}</option>)}
+              </select>
+            </label>)}
+          </div>
+          <button className="text-sm text-primary underline" onClick={()=>write(kind==="SERVICE"?{kind}:{})}>{t("market.reset")}</button>
           {kind === "ITEM" && (
             <div className="flex flex-col gap-3 border-t border-border pt-4">
               <span className="flex items-center gap-2 text-sm font-bold"><CalendarRange size={16} /> {t("browse.availableDates")}</span>
-              <Input id="from" label={t("browse.from")} inputMode="numeric" placeholder="02.10.2026 10:00" value={dates.start} onChange={(e) => setDates({ ...dates, start: e.target.value })} error={dates.start && !startDate ? t("browse.dateInvalid") : undefined} hint={t("browse.dateFormat")} />
-              <Input id="to" label={t("browse.to")} inputMode="numeric" placeholder="03.10.2026 10:00" value={dates.end} onChange={(e) => setDates({ ...dates, end: e.target.value })} error={dates.end && !endDate ? t("browse.dateInvalid") : undefined} hint={t("browse.dateFormat")} />
+              {["start","end"].map(key=><Input key={key} id={key} type="datetime-local" className="w-full min-w-0 text-sm !px-2"
+                label={t(key==="start"?"browse.from":"browse.to")} value={dates[key]}
+                min={key==="end" ? dates.start : undefined}
+                onChange={e=>change({[key]:e.target.value})}/>)}
+              {dates.start && dates.end && !hasDates && <p role="alert" className="text-danger text-sm">{t("market.range")}</p>}
               <AnimatePresence>
                 {(dates.start || dates.end) && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
@@ -211,16 +234,17 @@ export default function Products() {
         </aside>
 
         <div>
-          {error && <p className="mb-3 rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error}</p>}
-          <p className="mb-4 text-sm font-semibold text-muted">{loading ? t("common.loading") : countText}</p>
+          {error && <p className="mb-3 rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error} <button className="underline" onClick={()=>again(retry+1)}>{t("studio.retry")}</button></p>}
+          {!error && <p aria-live="polite" className="mb-4 text-sm font-semibold text-muted">{loading ? t("common.loading") : countText}</p>}
+          {sort.startsWith("price") && (!currency || !period) && <p className="mb-4 text-sm text-muted">{t("market.group")}</p>}
 
           {loading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => <ListingSkeleton key={i} />)}
             </div>
-          ) : visible.length === 0 ? (
+          ) : error ? null : visible.length === 0 ? (
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-3xl bg-surface p-10 text-center shadow-sm ring-1 ring-border">
-              <p className="text-muted">{t("browse.noMatch")}</p>
+              <p className="text-muted">{t(kind==="SERVICE"?"market.empty":"browse.noMatch")}</p>
               <div className="mt-6">
                 <p className="text-sm font-semibold text-muted">{t("browse.tryThese")}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -229,7 +253,7 @@ export default function Products() {
                     return (
                       <button
                         key={c}
-                        onClick={() => { setCategory(c); setSearch(""); }}
+                        onClick={() => { change({category:c,q:"",city:""}); }}
                         className="flex cursor-pointer items-center gap-2 rounded-full bg-border/60 px-4 py-2 text-sm font-semibold text-text ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-md"
                       >
                         {Icon && <Icon size={14} aria-hidden="true" />}
@@ -246,7 +270,7 @@ export default function Products() {
               </div>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {visible.map((listing, i) => (
                 <ListingCard key={listing.id} listing={listing} index={i} />
               ))}
