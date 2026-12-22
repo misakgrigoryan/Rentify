@@ -1,3 +1,4 @@
+import { RentBuy } from "../discover/Tools";
 import DateField from "../components/ui/DateField.jsx";
 import { useEffect, useState } from "react";
 import { Link, useParams, useLocation } from "react-router-dom";
@@ -120,6 +121,7 @@ export default function ProductDetails() {
           {user && user.id !== listing.ownerId && <ReportButton listingId={listing.id} />}
 
 
+          {listing.kind!=="SERVICE"&&<RentBuy key={listing.id} listing={listing}/>}
           {!isOwner && listing.kind!=="SERVICE" && <p className="mt-6 border-l-2 border-primary pl-3 text-sm text-muted">{t("market.safety")}</p>}
           <div className="mt-8">
             {isOwner ? (

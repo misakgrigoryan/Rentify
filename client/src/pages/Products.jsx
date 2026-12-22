@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { SearchTools } from "../discover/Tools";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,6 +11,7 @@ import Button from "../components/ui/Button.jsx";
 import { CATEGORY_ICONS, SERVICE_ICONS } from "../lib/categories.js";
 import api from "../lib/api.js";
 
+const TownMap=lazy(()=>import("../discover/TownMap"));
 const ITEM_CATEGORIES = Object.keys(CATEGORY_ICONS);
 const SERVICE_CATEGORIES = Object.keys(SERVICE_ICONS);
 
@@ -41,6 +43,8 @@ export default function Products() {
   const setSearch = q => change({q});
   const setSort = sort => change({sort});
   const setDates = dates => change(dates);
+  const [map,toggle]=useState(false);
+  const [selected,update]=useState([]);
   const [retry,again] = useState(0);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +78,17 @@ export default function Products() {
       const q = { kind };
       if (search) q.search = search;
       if (category !== "All") q.category = category;
-      request = api.get("/listings", { params: q, signal });
+      request = (async()=>{
+        const rows=[];
+        let page=1;
+        while(!signal.aborted){
+          const {data}=await api.get("/listings",{params:{...q,page,limit:50},signal});
+          rows.push(...data.listings);
+          if(!data.listings.length || page>=Number(data.totalPages||1))break;
+          page++;
+        }
+        return {data:{listings:rows}};
+      })();
     }
     request
       .then((res) => {
@@ -93,13 +107,13 @@ export default function Products() {
   );
 
   // Keep only the chosen kind (items or services), then apply the other filters
-  const visible = useMemo(() => {
+  const matches = useMemo(() => {
     const list = listings.filter((l) => {
       const byKind = (l.kind || "ITEM") === kind;
-      const byCity = city === "All" || l.location === city;
+
       const byCategory = category === "All" || l.category === category;
       const byTitle = !hasDates || [l.title,localized(l,"title",i18n.language)].some(v=>v?.toLowerCase().includes(search.toLowerCase()));
-      return (!currency || l.currency===currency) && (!period || l.unit===period) && byKind && byCity && byCategory && byTitle;
+      return (!currency || l.currency===currency) && (!period || l.unit===period) && byKind && byCategory && byTitle;
     });
     const sorted = [...list];
     if (sort === "priceLow" || sort === "priceHigh") {
@@ -112,6 +126,7 @@ export default function Products() {
     return sorted;
   }, [listings, kind, city, category, search, sort, hasDates, currency, period, i18n.language]);
 
+  const visible=city==="All"?matches:matches.filter(l=>l.location===city);
   const countText = visible.length===1 ? t(kind==="SERVICE"?"market.service":hasDates?"market.available":"market.item") : kind === "SERVICE"
     ? t("browse.servicesCount", { count: visible.length })
     : hasDates
@@ -233,7 +248,9 @@ export default function Products() {
           )}
         </aside>
 
-        <div>
+        <div className="min-w-0">
+          <SearchTools {...{params,write,map,toggle,selected,update}}/>
+          {map&&!loading&&!error&&<Suspense fallback={<p>{t("common.loading")}</p>}><TownMap rows={matches} city={city} select={setCity}/></Suspense>}
           {error && <p className="mb-3 rounded-2xl bg-danger/10 p-3 text-sm text-danger">{error} <button className="underline" onClick={()=>again(retry+1)}>{t("studio.retry")}</button></p>}
           {!error && <p aria-live="polite" className="mb-4 text-sm font-semibold text-muted">{loading ? t("common.loading") : countText}</p>}
           {sort.startsWith("price") && (!currency || !period) && <p className="mb-4 text-sm text-muted">{t("market.group")}</p>}
@@ -271,9 +288,14 @@ export default function Products() {
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-              {visible.map((listing, i) => (
-                <ListingCard key={listing.id} listing={listing} index={i} />
-              ))}
+              {visible.map((listing,i)=>{
+                const checked=selected.some(l=>l.id===listing.id);
+                return <div key={listing.id} className="compare-card">
+                  <ListingCard listing={listing} index={i}/>
+                  <label><input type="checkbox" checked={checked} disabled={!checked&&selected.length>=3}
+                    onChange={()=>update(old=>checked?old.filter(l=>l.id!==listing.id):[...old,listing])}/>{t("explore.compare")}</label>
+                </div>
+              })}
             </div>
           )}
         </div>
