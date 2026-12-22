@@ -34,7 +34,7 @@ function timeOf(date) {
 }
 
 export default function Messages() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
   const [params] = useSearchParams();
   const withId = params.get("with") ? Number(params.get("with")) : null;
@@ -145,7 +145,7 @@ export default function Messages() {
   if (!user) {
     return (
       <PageShell title={t("messages.title")}>
-        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("messages.loginPrompt")}</p>
+        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("auth.loginButton")}</Link>{i18n.language==="hy" ? "" : i18n.language==="ru" ? ", " : " "}{t("messages.loginPrompt")}</p>
       </PageShell>
     );
   }

@@ -29,7 +29,7 @@ export default function Favorites() {
   if (!user) {
     return (
       <PageShell title={t("favorites.title")}>
-        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("nav.login")}</Link> {t("favorites.loginPrompt")}</p>
+        <p className="text-muted"><Link to="/login" className="font-semibold text-primary underline">{t("auth.loginButton")}</Link>{i18n.language==="hy" ? "" : i18n.language==="ru" ? ", " : " "}{t("favorites.loginPrompt")}</p>
       </PageShell>
     );
   }

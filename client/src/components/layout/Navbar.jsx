@@ -86,7 +86,7 @@ export default function Navbar() {
             <span className="text-lg font-medium tracking-tight">Rentify</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-5 xl:flex">
+          <nav aria-label={t("menu.main")} className="hidden items-center gap-5 xl:flex">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -119,7 +119,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={dark ? "Light mode" : "Dark mode"}
+              aria-label={dark ? t("menu.light") : t("menu.dark")}
               className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-text"
             >
               {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
@@ -147,7 +147,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t("menu.close") : t("menu.open")}
               className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border xl:hidden"
             >
               {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
@@ -166,7 +166,7 @@ export default function Navbar() {
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             data-lenis-prevent="" className="phone-menu fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto bg-bg px-5 pb-10 pt-6 xl:hidden"
           >
-            <nav onClick={e=>{if(e.target.closest("a"))setOpen(false)}} aria-label="Mobile" className="flex flex-col">
+            <nav onClick={e=>{if(e.target.closest("a"))setOpen(false)}} aria-label={t("menu.mobile")} className="flex flex-col">
               {user && <NavLink className="block border-b border-border" to="/profile">{t("profile.title")}</NavLink>}
               {links.map((link, i) => (
                 <motion.div
