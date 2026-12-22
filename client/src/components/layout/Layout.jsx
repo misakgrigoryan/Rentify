@@ -14,7 +14,7 @@ export default function Layout() {
   const { t } = useTranslation();
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-bg text-text">
+      <div data-studio={!["/login","/register"].includes(location.pathname) ? "" : undefined} className="flex min-h-screen flex-col bg-bg text-text">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-bg"
@@ -23,7 +23,7 @@ export default function Layout() {
         </a>
         <Navbar />
         <ScrollToTop />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <main data-view={location.pathname.split("/")[1]} id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -38,7 +38,7 @@ export default function Layout() {
         </main>
         <Footer />
         <CookieBanner />
-        <CursorFollower />
+        {["/login","/register"].includes(location.pathname) && <CursorFollower />}
       </div>
     </MotionConfig>
   );

@@ -1,4 +1,6 @@
 {
+  "closing": {"one": "Compare listings by location and price.", "two": "Choose your dates and wait for the owner to confirm.", "three": "Agree on a meeting place and a return time.", "title": "Gear sitting idle?", "subtitle": "Rent it out between projects.", "explore": "Explore", "terms": "Terms and privacy", "contact": "Contact", "status": "Individual project (not registered as a company)", "prev": "Previous", "next": "Next"},
+  "studio": {"why": "Why buy?", "rent": "Rent it.", "query": "What do you need?", "region": "Armenia", "error": "Unable to load listings", "retry": "Retry"},
   "nav": {
     "browse": "Browse",
     "dashboard": "Dashboard",

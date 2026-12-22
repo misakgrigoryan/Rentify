@@ -34,7 +34,7 @@ export default function Products() {
   const startCategory = params.get("category") || "All";
 
   const [kind, setKind] = useState(startKind);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(params.get("q") || "");
   const [category, setCategory] = useState(startCategory);
   const [city, setCity] = useState("All");
   const [sort, setSort] = useState("newest");

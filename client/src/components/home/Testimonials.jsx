@@ -7,7 +7,7 @@ import { localized } from "../../lib/i18nContent.js";
 
 // Rotating slider of real renter reviews
 export default function Testimonials() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [reviews, setReviews] = useState([]);
   const [index, setIndex] = useState(0);
 
@@ -29,11 +29,11 @@ export default function Testimonials() {
   const go = (dir) => setIndex((i) => (i + dir + reviews.length) % reviews.length);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16">
+    <div className="mx-auto max-w-6xl px-4 pt-16">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-border/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-text">
-        <Star size={12} /> Reviews
+        <Star size={12} /> {t("product.reviews")}
       </span>
-      <div className="relative mt-6 overflow-hidden rounded-3xl bg-primary p-8 text-bg shadow-xl md:p-12">
+      <div className="relative mt-6 overflow-hidden rounded-3xl bg-text p-8 text-bg shadow-xl md:p-12">
         <Quote size={56} className="absolute right-6 top-6 text-bg/15" />
         <AnimatePresence mode="wait">
           <motion.div
@@ -56,15 +56,15 @@ export default function Testimonials() {
 
         {reviews.length > 1 && (
           <div className="mt-8 flex items-center gap-3">
-            <button aria-label="Previous" onClick={() => go(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
+            <button aria-label={t("closing.prev")} onClick={() => go(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
               <ChevronLeft size={18} />
             </button>
-            <button aria-label="Next" onClick={() => go(1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
+            <button aria-label={t("closing.next")} onClick={() => go(1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25">
               <ChevronRight size={18} />
             </button>
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }

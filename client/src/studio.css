@@ -1,0 +1,90 @@
+[data-studio]{
+ --color-bg:#f6f2e8;--color-text:#191914;--color-surface:#fffdf7;--color-border:#d8d4ca;--color-muted:#605f59;--color-primary:#bd3900;--color-primary-hover:#a23100;--color-accent:#bc3900;--fire:#ff5918;
+ --radius-3xl:16px;--radius-2xl:12px;--radius-xl:9px;--container-6xl:80rem;
+ background:var(--color-bg);color:var(--color-text)
+}
+.dark [data-studio]{--color-bg:#161612;--color-text:#fff9e9;--color-surface:#24241e;--color-border:#44443c;--color-muted:#c1bfb3;--color-accent:#ff8048;--color-primary:#ff8048;--color-primary-hover:#ff9766}
+[data-studio] :is(.bg-primary,.hover\:bg-primary-hover:hover){background:var(--fire);color:#161612}
+[data-studio] header{background:var(--color-bg);border-bottom:1px solid var(--color-border)}
+[data-studio] header a{font-weight:500}
+[data-studio] footer{margin-top:0;background:#181813;color:#fff8e9;--color-bg:#fff8e9;--color-text:#181813;border-top:5px solid var(--fire)}
+[data-studio] footer>div[aria-hidden]{display:none}
+[data-studio] main:not(:has(.studio)){padding-bottom:5rem}
+[data-studio] main:not(:has(.studio)) h1{font-size:clamp(2rem,4vw,4rem);font-weight:600;letter-spacing:-.045em;line-height:1.1;border-left:6px solid var(--fire);padding-left:.35em;margin-bottom:.55em;overflow-wrap:anywhere}
+[data-studio] main :is(input:not([type=checkbox],[type=radio]),select,textarea):focus-visible{outline:2px solid var(--fire);outline-offset:3px}
+[data-studio] main :is(.shadow-sm,.shadow-lg,.shadow-xl,.shadow-2xl){box-shadow:0 0 0 1px var(--color-border)}
+[data-studio] main a[href^="/products/"]>.relative{border-radius:14px;border:1px solid var(--color-border);box-shadow:none}
+[data-studio] main a[href^="/products/"] .h-44{height:clamp(12rem,18vw,17rem);background:white}
+[data-studio] main a[href^="/products/"] .h-0\.5{display:none}
+[data-studio] main a[href^="/products/"] h3{font-size:1.2rem;letter-spacing:-.035em}
+[data-studio] main a[href^="/products/"] .bg-primary{background:#1b1b17;color:#fff9ea;border-radius:6px}
+[data-studio] main :is(aside,form.bg-surface,article.bg-surface){border-radius:16px;border:1px solid var(--color-border)}
+[data-studio] main table th{font:500 .8rem var(--font-mono);text-transform:uppercase;background:var(--color-surface)}
+[data-studio] main :is(button,a):focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
+.studio{overflow:clip;--pad:max(5vw,calc((100vw - 1280px)/2))}
+.studio section{max-width:none;width:100%;padding:clamp(54px,7vw,106px) var(--pad);border-bottom:1px solid var(--color-border)}
+.studio .intro,.catalog{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw}
+.studio .intro{min-height:calc(100svh - 64px);padding-block:4vw;background:var(--color-bg)}
+.studio .intro>div,.catalog>div{min-width:0}
+.studio small{display:flex;align-items:center;gap:9px;font:500 12px var(--font-mono);text-transform:uppercase;letter-spacing:.09em;margin-bottom:24px}
+.studio small:before{content:'';width:24px;height:3px;background:var(--fire)}
+.studio h1{font-size:clamp(48px,8.2vw,118px);letter-spacing:-.078em;font-weight:600;line-height:.98}
+.studio h1 span{display:block}
+.studio h1 span+span{color:var(--color-accent)}
+.studio:lang(hy) h1,.studio:lang(ru) h1{font-size:clamp(40px,6.3vw,94px);line-height:1.16;letter-spacing:-.055em}
+.studio:lang(ru) h1{font-size:clamp(36px,5vw,75px)}
+.intro p{margin:26px 0;color:var(--color-muted);max-width:42ch;line-height:1.55;font-size:clamp(16px,1.32vw,20px)}
+.intro form{background:var(--color-surface);border:1px solid var(--color-border);border-radius:50px;display:flex;gap:14px;align-items:center;padding:6px 6px 6px 20px;max-width:480px}
+.intro input{min-width:0;flex:1}
+.intro button,.finish svg{background:var(--fire);color:#151511;width:50px;height:50px;border-radius:100%;display:grid;place-items:center;cursor:pointer;transition:transform .25s}
+.intro button:hover{transform:rotate(-12deg) scale(1.06)}
+.jump{display:inline-block;margin-top:26px;font-weight:500;border-bottom:1px solid}
+.stage{position:relative;isolation:isolate;aspect-ratio:.97;background:#ff631f;color:#171711;border-radius:24px;overflow:hidden}
+.stage:before,.stage:after{content:'';position:absolute;inset:12%;border:1px solid #18181242;border-radius:50%;z-index:-1}
+.stage:after{inset:23%}
+.stage small,.stage strong{position:absolute;top:5%;left:6%;pointer-events:none}
+.stage small:before{background:#191915}
+.stage strong{top:38%;font-size:5vw;letter-spacing:-.06em}
+.viewport{position:absolute;inset:3% 0 9%;cursor:crosshair}
+.dial{position:absolute;bottom:4%;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.dial button{background:#181813;color:#fff8ea;width:44px;height:44px}
+.studio h2{font-weight:600;font-size:clamp(32px,5.1vw,80px);letter-spacing:-.055em;line-height:1.12;overflow-wrap:anywhere}
+.studio:lang(hy) h2{font-size:clamp(28px,4.1vw,66px);letter-spacing:-.04em}
+.catalog{background:#1a1a16;color:#fff9ec}
+.catalog a{display:flex;align-items:center;gap:22px;border-top:1px solid #55554c;padding:18px 4px;font-size:clamp(20px,2.35vw,36px);letter-spacing:-.035em;transition:.28s}
+.catalog a:hover{color:var(--fire);padding-left:18px}
+.catalog a svg:last-child{margin-left:auto}
+.studio section:has(a[href*="SERVICE"]) .grid a{height:100%;padding:22px 6px;overflow-wrap:anywhere;border-radius:12px}
+.studio section:has(a[href*="SERVICE"]) .grid a:hover{background:var(--fire);color:#151511}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:38px}
+.tiles article{display:grid;align-content:space-between;padding:26px;min-height:240px;border-top:2px solid;font-size:clamp(22px,2vw,32px);line-height:1.22}
+.tiles b{font-size:64px;font-weight:500;letter-spacing:-.07em;color:var(--color-accent)}
+.studio .finish{background:var(--fire);color:#151511}
+.finish small:before{background:currentColor}
+.finish a{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.finish svg{background:#151511;color:#fff9ec;width:clamp(52px,8vw,120px);height:auto;padding:12px;flex:none}
+.finish a:hover svg{transform:rotate(90deg)}
+@media(max-width:899px){
+ .studio .intro,.catalog{grid-template-columns:minmax(0,1fr);gap:34px;padding-block:42px}
+ .studio h1{font-size:12vw}.studio:lang(hy) h1{font-size:10.8vw}.studio:lang(ru) h1{font-size:9vw}
+ .stage{width:100%;max-width:560px;justify-self:center}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){.tiles{grid-template-columns:1fr}.tiles article{min-height:130px}.tiles b{font-size:42px}.dial button{width:38px;height:38px}.stage small{font-size:10px}.studio small{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){[data-studio] *{transition:none!important;animation:none!important}}
+[data-studio] main:is([data-view=dashboard],[data-view=admin]) section>div:first-of-type{border-bottom:1px solid var(--color-border);padding-bottom:18px}
+[data-studio] main:is([data-view=dashboard],[data-view=admin]) button{font-weight:500}
+[data-studio] main[data-view=messages] .grid:has(aside){border-radius:16px;border-top:4px solid var(--fire)}
+[data-studio] main[data-view=messages] aside{background:var(--color-bg);border-radius:0}
+[data-studio] main[data-view=messages] aside button{border-radius:8px}
+[data-studio] main:is([data-view=profile],[data-view=listings],[data-view=data-request],[data-view=forgot-password],[data-view=reset-password]) form{background:var(--color-surface);padding:clamp(16px,3vw,42px);border:1px solid var(--color-border);border-radius:16px}
+[data-studio] main:is([data-view=terms],[data-view=privacy],[data-view=refund],[data-view=cookies]) section{max-width:860px;line-height:1.75}
+[data-studio] main:is([data-view=terms],[data-view=privacy],[data-view=refund],[data-view=cookies]) h2{border-top:1px solid var(--color-border);padding-top:24px}
+[data-studio] main[data-view=products] aside{padding:22px;background:var(--color-surface)}
+[data-studio] main[data-view=products] label{font-size:.9rem;font-weight:500}
+[data-studio] main:is([data-view=favorites],[data-view=owners]) h1{margin-block:16px 32px}
+@media(max-width:639px){
+ [data-studio] .fixed:has(>button.absolute.right-3){padding:12px 36px 12px 14px;gap:8px}
+ [data-studio] .fixed:has(>button.absolute.right-3) p{font-size:12px;line-height:1.45}
+ [data-studio] .fixed:has(>button.absolute.right-3) span.shrink-0{display:none}
+}

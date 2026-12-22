@@ -9,19 +9,20 @@ export default function ServiceTiles() {
   const { t } = useTranslation();
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16">
+      <small>03 / 06</small>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="text-3xl font-extrabold md:text-4xl">{t("home.servicesTitle")}</h2>
         <Link to="/products?kind=SERVICE" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
           {t("home.servicesAll")} <ArrowRight size={16} />
         </Link>
       </div>
-      <div className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
         {Object.keys(SERVICE_ICONS).map((c, i) => {
           const Icon = SERVICE_ICONS[c];
           return (
             <motion.div
               key={c}
-              initial={{ opacity: 0, y: 14 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.04 }}

@@ -21,3 +21,5 @@ createRoot(document.getElementById("root")).render(
     </SmoothScroll></BrowserRouter>
   </StrictMode>
 );
+
+import "./studio.css";

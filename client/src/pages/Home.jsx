@@ -1,177 +1,72 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
-import { ArrowRight, Plus } from "lucide-react";
-import Button from "../components/ui/Button.jsx";
-import Reveal from "../components/ui/Reveal.jsx";
-import SectionLabel from "../components/ui/SectionLabel.jsx";
-import ScrollProgress from "../components/ui/ScrollProgress.jsx";
-import MagneticButton from "../components/ui/MagneticButton.jsx";
-import Divider from "../components/ui/Divider.jsx";
-import WordReveal from "../components/ui/WordReveal.jsx";
-import ListingCard from "../components/listing/ListingCard.jsx";
-import HeroCarousel from "../components/home/HeroCarousel.jsx";
-import StatsStrip from "../components/home/StatsStrip.jsx";
-import PopularStrip from "../components/home/PopularStrip.jsx";
-import Testimonials from "../components/home/Testimonials.jsx";
-import ServiceTiles from "../components/home/ServiceTiles.jsx";
-import { CATEGORY_ICONS, SERVICE_ICONS } from "../lib/categories.js";
-import api from "../lib/api.js";
-
-const heading = "text-4xl font-medium leading-[1.05] tracking-[-0.035em] md:text-6xl";
-
-export default function Home() {
-  const { t } = useTranslation();
-  const [listings, setListings] = useState([]);
-
-  useEffect(() => {
-    api.get("/listings", { params: { limit: 6 } })
-      .then((res) => setListings(res.data.listings))
-      .catch(() => setListings([]));
-  }, []);
-
-  const steps = [t("home.step1"), t("home.step2"), t("home.step3")];
-  const marquee = [...Object.keys(CATEGORY_ICONS), ...Object.keys(SERVICE_ICONS)];
-  const words = t("home.heroTitle").split(" ");
-
-  return (
-    <div className="overflow-hidden">
-      <ScrollProgress />
-
-      {/* Hero */}
-      <section className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-24 pt-16 md:min-h-[82vh] md:grid-cols-[1.1fr_0.9fr] md:pt-24">
-        <div>
-          <Reveal><SectionLabel index="01">Rentify</SectionLabel></Reveal>
-          <h1 className="mt-8 text-5xl font-medium leading-[1.0] tracking-[-0.045em] md:text-7xl">
-            {words.map((w, i) => (
-              <motion.span
-                key={`${w}-${i}`}
-                initial={{ opacity: 0, y: "0.5em" }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.1 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="mr-[0.22em] inline-block"
-              >
-                {w}
-              </motion.span>
-            ))}
-          </h1>
-          <Reveal delay={0.35}>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-muted">{t("home.heroText")}</p>
-          </Reveal>
-          <Reveal delay={0.45}>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <MagneticButton>
-                <Link to="/products"><Button size="lg">{t("home.browseItems")} <ArrowRight size={16} aria-hidden="true" /></Button></Link>
-              </MagneticButton>
-              <Link to="/listings/new"><Button size="lg" variant="secondary"><Plus size={16} aria-hidden="true" /> {t("home.listItem")}</Button></Link>
-            </div>
-          </Reveal>
-        </div>
-        <Reveal delay={0.25}>
-          <HeroCarousel listings={listings} />
-        </Reveal>
-      </section>
-
-      {/* Marquee */}
-      <section aria-hidden="true" className="overflow-hidden border-y border-border py-6">
-        <motion.div
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-          className="flex w-max gap-12 whitespace-nowrap font-mono text-sm uppercase tracking-[0.14em] text-muted"
-        >
-          {[...marquee, ...marquee].map((c, i) => (
-            <span key={`${c}-${i}`}>{t(`categories.${c}`)} <span className="text-text">/</span></span>
-          ))}
-        </motion.div>
-      </section>
-
-      <StatsStrip listings={listings} />
-      <Divider />
-
-      {/* Categories: heading stays pinned while the rows scroll */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
-        <div className="md:sticky md:top-28 md:self-start">
-          <Reveal><SectionLabel index="02">{t("home.categories")}</SectionLabel></Reveal>
-          <WordReveal className={`mt-6 ${heading}`} text={t("home.categories")} />
-        </div>
-        <div>
-          {Object.keys(CATEGORY_ICONS).map((c, i) => {
-            const Icon = CATEGORY_ICONS[c];
-            return (
-              <Reveal key={c} delay={i * 0.05}>
-                <Link to="/products" className="group flex items-center justify-between gap-6 border-t border-border py-7 transition-colors duration-300 last:border-b hover:text-accent">
-                  <span className="flex items-center gap-5">
-                    <span className="font-mono text-sm text-muted">0{i + 1}</span>
-                    <span className="text-2xl font-medium tracking-tight md:text-4xl">{t(`categories.${c}`)}</span>
-                  </span>
-                  <Icon size={24} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1" />
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-      <Divider />
-
-      <ServiceTiles />
-      <Divider />
-
-      <PopularStrip listings={listings} />
-      <Divider />
-
-      {/* Featured listings */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <Reveal>
-          <SectionLabel index="03">{t("home.featured")}</SectionLabel>
-        </Reveal>
-        <WordReveal className={`mt-6 ${heading}`} text={t("home.featured")} />
-        {listings.length === 0 ? (
-          <p className="mt-10 text-muted">{t("home.noListings")}</p>
-        ) : (
-          <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border sm:grid-cols-2 lg:grid-cols-3">
-            {listings.slice(0, 6).map((listing, i) => (
-              <Reveal key={listing.id} delay={(i % 3) * 0.08} className="bg-bg">
-                <ListingCard listing={listing} index={0} />
-              </Reveal>
-            ))}
-          </div>
-        )}
-      </section>
-      <Divider />
-
-      <Testimonials />
-      <Divider />
-
-      {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <Reveal>
-          <SectionLabel index="04">{t("home.howItWorks")}</SectionLabel>
-        </Reveal>
-        <WordReveal className={`mt-6 ${heading}`} text={t("home.howItWorks")} />
-        <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border md:grid-cols-3">
-          {steps.map((step, i) => (
-            <Reveal key={step} delay={i * 0.1} className="h-full">
-              <div className="flex h-full min-h-[260px] flex-col justify-between bg-bg p-8">
-                <span className="font-mono text-sm text-accent">0{i + 1}</span>
-                <p className="mt-16 text-2xl font-medium leading-snug tracking-tight">{step}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* Closing call to action */}
-      <section className="mx-auto max-w-6xl px-5 pb-28">
-        <Reveal>
-          <div className="flex flex-col items-start justify-between gap-10 rounded-3xl bg-text p-10 text-bg md:flex-row md:items-end md:p-16">
-            <h2 className="max-w-xl text-4xl font-medium leading-[1.05] tracking-[-0.035em] md:text-6xl">{t("home.listItem")}</h2>
-            <Link to="/listings/new" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-7 font-medium text-white transition-colors duration-200 hover:bg-primary-hover">
-              <Plus size={16} aria-hidden="true" /> {t("home.listItem")}
-            </Link>
-          </div>
-        </Reveal>
-      </section>
-    </div>
-  );
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {Link,useNavigate} from 'react-router-dom'
+import {useTranslation} from 'react-i18next'
+import {ArrowUpRight,Search,CalendarCheck,PackageCheck,MapPin} from 'lucide-react'
+import gsap from 'gsap'
+import {ScrollTrigger} from 'gsap/ScrollTrigger'
+import ListingCard from '../components/listing/ListingCard'
+import ServiceTiles from '../components/home/ServiceTiles'
+import Testimonials from '../components/home/Testimonials'
+import {CATEGORY_ICONS} from '../lib/categories'
+import api from '../lib/api'
+import Case from './Case'
+import './closing.css'
+import Stage from './Stage'
+gsap.registerPlugin(ScrollTrigger)
+export default function Home(){
+ const {t,i18n}=useTranslation(),nav=useNavigate(),root=useRef(null)
+ const [items,set]=useState(null),[retry,again]=useState(0)
+ useEffect(()=>{
+  let active=true
+  set(null)
+  api.get('/listings',{params:{limit:6}}).then(r=>{if(active)set(r.data.listings)}).catch(()=>{if(active)set(false)})
+  return ()=>{active=false}
+ },[retry])
+ useLayoutEffect(()=>{
+  const mm=gsap.matchMedia()
+  mm.add('(prefers-reduced-motion: no-preference)',()=>{
+   gsap.from('.intro h1 span',{y:26,stagger:.09,duration:.65,ease:'power3.out'})
+   root.current.querySelectorAll('section:not(:first-child):not(.outro)').forEach(el=>{
+    gsap.from(el,{y:42,scrollTrigger:{trigger:el,start:'top bottom',end:'top 62%',scrub:.5}})
+   })
+   if(matchMedia('(min-width: 900px) and (min-height: 700px)').matches) ScrollTrigger.create({trigger:'.intro',start:'top 64px',end:'+=85%',pin:true,pinSpacing:true})
+  },root)
+  return ()=>mm.revert()
+ },[])
+ return <div ref={root} className="studio" lang={i18n.language}>
+ <section className="intro"><div>
+ <small><MapPin size={15}/> {t('studio.region')} &nbsp; / &nbsp; RENTIFY</small>
+ <h1><span>{t('studio.why')}</span><span>{t('studio.rent')}</span></h1>
+ <p>{t('home.heroText')}</p>
+ <form onSubmit={e=>{e.preventDefault();nav('/products?q='+encodeURIComponent(e.currentTarget.q.value.trim()))}}>
+ <Search size={20}/><input name="q" aria-label={t('studio.query')} placeholder={t('studio.query')}/><button aria-label={t('nav.browse')}><ArrowUpRight/></button></form>
+ <Link className="jump" to="/products">{t('home.browseItems')} ↗</Link>
+ </div><Stage/></section>
+ <section className="catalog"><div><small>02 / 06</small><h2>{t('home.categories')}</h2></div>
+ <div>{Object.entries(CATEGORY_ICONS).map(([c,Icon])=><Link key={c} to={'/products?category='+c}><Icon/>{t('categories.'+c)}<ArrowUpRight/></Link>)}</div></section>
+ <ServiceTiles/>
+ <section><small>04 / 06</small><h2>{t('home.featured')}</h2>
+ {items===null?<div className="tiles" aria-busy="true">{[1,2,3].map(i=><div className="h-52 animate-pulse bg-border" key={i}/>)}</div>:items===false?<p role="alert">{t('studio.error')} <button className="underline" onClick={()=>again(retry+1)}>{t('studio.retry')}</button></p>:items.length?<div className="tiles">{items.map(l=><ListingCard key={l.id} listing={l} index={0}/>)}</div>:<p>{t('home.noListings')}</p>}
+ <Link className="jump" to="/products">{t('home.browseItems')} ↗</Link></section>
+ <section className="guide">
+  <small>05 / 06</small>
+  <h2>{t('home.howItWorks')}</h2>
+  <ol>{[Search,CalendarCheck,PackageCheck].map((Icon,i)=>(
+   <li key={i}>
+    <div><Icon size={27} strokeWidth={1.7}/><span>0{i+1}</span></div>
+    <h3>{t('home.step'+(i+1))}</h3>
+    <p>{t('closing.'+['one','two','three'][i])}</p>
+   </li>
+  ))}</ol>
+  <Testimonials/>
+ </section>
+ <section className="outro">
+  <div><small>06 / 06</small>
+   <h2>{t('closing.title')}</h2>
+   <p>{t('closing.subtitle')}</p>
+   <Link to="/listings/new">{t('home.listItem')} <ArrowUpRight size={20}/></Link>
+  </div>
+  <Case/>
+ </section>
+ </div>
 }

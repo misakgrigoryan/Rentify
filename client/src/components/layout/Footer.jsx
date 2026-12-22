@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { KeyRound } from "lucide-react";
 import { BUSINESS } from "../../config/business.js";
@@ -25,6 +25,7 @@ function TelegramIcon() {
 
 export default function Footer() {
   const { t } = useTranslation();
+  const home = useLocation().pathname === "/";
   const legal = [
     { to: "/privacy", label: t("privacy.link") },
     { to: "/terms", label: t("terms.link") },
@@ -32,6 +33,35 @@ export default function Footer() {
     { to: "/cookies", label: t("cookies.link") },
     { to: "/data-request", label: t("dataRequest.link") },
   ];
+  if (home) return (
+    <footer className="base">
+      <div className="columns">
+        <div>
+          <Link className="signature" to="/"><KeyRound size={32}/> Rentify</Link>
+          <p>{t("footer.tagline")}</p>
+        </div>
+        <nav aria-label={t("closing.explore")}>
+          <b>{t("closing.explore")}</b>
+          <Link to="/products">{t("nav.browse")}</Link>
+          <Link to="/products?kind=SERVICE">{t("home.servicesAll")}</Link>
+          <Link to="/dashboard">{t("nav.dashboard")}</Link>
+          <Link to="/favorites">{t("nav.favorites")}</Link>
+          <Link to="/listings/new">{t("home.listItem")}</Link>
+        </nav>
+        <nav aria-label={t("closing.terms")}>
+          <b>{t("closing.terms")}</b>
+          {legal.map(l=><Link key={l.to} to={l.to}>{l.label}</Link>)}
+        </nav>
+        <div>
+          <b>{t("closing.contact")}</b>
+          <a href={'mailto:'+BUSINESS.email}>{BUSINESS.email}</a>
+          <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon/> Instagram</a>
+          <a href={SOCIAL.telegram} target="_blank" rel="noopener noreferrer"><TelegramIcon/> Telegram</a>
+        </div>
+      </div>
+      <div className="credits"><span>{t("footer.rights")}</span><span>{BUSINESS.name} · {t("closing.status")} · {t("studio.region")}</span></div>
+    </footer>
+  )
   return (
     <footer className="relative mt-16 overflow-hidden bg-primary text-bg">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/30 blur-3xl" />
