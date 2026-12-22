@@ -10,7 +10,7 @@ import Testimonials from '../components/home/Testimonials'
 import {CATEGORY_ICONS} from '../lib/categories'
 import api from '../lib/api'
 import Case from './Case'
-import './closing.css'
+
 import Stage from './Stage'
 gsap.registerPlugin(ScrollTrigger)
 export default function Home(){

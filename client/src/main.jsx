@@ -24,3 +24,6 @@ createRoot(document.getElementById("root")).render(
 
 import "./studio.css";
 import "./accounts.css";
+
+import "./pages/closing.css";
+import "./responsive.css";

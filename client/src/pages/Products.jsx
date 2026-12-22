@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, CalendarRange, X, MapPin, ArrowUpDown, Briefcase, Package } from "lucide-react";
+import { SlidersHorizontal, Search, CalendarRange, X, MapPin, ArrowUpDown, Briefcase, Package } from "lucide-react";
 import ListingCard from "../components/listing/ListingCard.jsx";
 import ListingSkeleton from "../components/listing/ListingSkeleton.jsx";
 import Input from "../components/ui/Input.jsx";
@@ -45,6 +45,7 @@ export default function Products() {
   const setSearch = q => change({q});
   const setSort = sort => change({sort});
   const setDates = dates => change(dates);
+  const [expanded,expand]=useState(false);
   const [map,toggle]=useState(false);
   const [selected,update]=useState([]);
   const [retry,again] = useState(0);
@@ -147,14 +148,14 @@ export default function Products() {
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
+    <section className="catalog-page mx-auto max-w-6xl px-4 py-10">
       <div className="relative -mx-4 bg-bg/90 px-4 pb-4 pt-2 backdrop-blur-xl">
         <motion.h1 initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-4xl font-extrabold">
           {t(kind==="SERVICE"?"browse.tabServices":"browse.title")}
         </motion.h1>
 
         {/* Items / Services switch */}
-        <div className="mt-4 inline-flex gap-1 rounded-2xl bg-surface p-1.5 shadow-sm ring-1 ring-border">
+        <div className="kind-picker mt-4 inline-flex gap-1 rounded-2xl bg-surface p-1.5 shadow-sm ring-1 ring-border">
         {[
           { value: "ITEM", label: t("browse.tabItems"), Icon: Package },
           { value: "SERVICE", label: t("browse.tabServices"), Icon: Briefcase },
@@ -174,7 +175,7 @@ export default function Products() {
       </div>
 
       {/* Category or profession pills */}
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="category-picker mt-6 flex flex-wrap gap-2">
         {["All", ...pills].map((c) => {
           const Icon = icons[c];
           const active = category === c;
@@ -200,7 +201,7 @@ export default function Products() {
         })}
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-[285px_minmax(0,1fr)]">
+      <div className="catalog-body mt-8 grid gap-6 md:grid-cols-[285px_minmax(0,1fr)]">
         <aside className="flex h-fit flex-col gap-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-border">
           <div className="relative">
             <Search size={18} className="absolute left-3 top-[38px] text-muted" />
@@ -209,6 +210,10 @@ export default function Products() {
             </div>
           </div>
 
+          <button className="filters-toggle" aria-controls="catalog-options" aria-expanded={expanded} onClick={()=>expand(!expanded)}>
+            <SlidersHorizontal size={18}/>{t("compact.filters")} {Array.from(params.keys()).filter(k=>!["q","kind","category"].includes(k)).length||""}
+          </button>
+          <div id="catalog-options" data-expanded={expanded}>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-sm font-bold"><MapPin size={16} /> {t("browse.city")}</span>
             <select aria-label={t("browse.city")} value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
@@ -253,6 +258,8 @@ export default function Products() {
               </AnimatePresence>
             </div>
           )}
+          <button className="filters-done" onClick={()=>{expand(false);document.querySelector(".filters-toggle")?.focus()}}>{t("compact.show")} · {visible.length}</button>
+          </div>
         </aside>
 
         <div className="min-w-0">

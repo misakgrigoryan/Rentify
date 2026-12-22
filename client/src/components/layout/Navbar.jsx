@@ -27,6 +27,14 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(()=>{
+    if(!open)return;
+    const mq=matchMedia("(min-width:1280px)");
+    function close(e){if(e.key==="Escape"||mq.matches)setOpen(false)}
+    mq.addEventListener("change",close);
+    window.addEventListener("keydown",close);
+    return ()=>{mq.removeEventListener("change",close);window.removeEventListener("keydown",close)};
+  },[open]);
   // Close the mobile menu when the page changes
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
@@ -66,7 +74,7 @@ export default function Navbar() {
   return (
     <Fragment>
       <header
-        className={`sticky top-0 z-40 transition-all duration-500 ${
+        className={`site-top sticky top-0 z-40 transition-all duration-500 ${
           scrolled ? "border-b border-border/60 bg-bg/75 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -78,7 +86,7 @@ export default function Navbar() {
             <span className="text-lg font-medium tracking-tight">Rentify</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-5 xl:flex">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -119,8 +127,8 @@ export default function Navbar() {
 
             {user ? (
               <>
-                <Link to="/profile" className="hidden text-sm font-medium lg:inline">{user.name}</Link>
-                <Button variant="secondary" size="sm" onClick={handleLogout} className="hidden sm:inline-flex">
+                <Link to="/profile" className="hidden text-sm font-medium xl:inline truncate max-w-32">{user.name}</Link>
+                <Button variant="secondary" size="sm" onClick={handleLogout} className="logout-wide">
                   {t("nav.logout")}
                 </Button>
               </>
@@ -140,7 +148,7 @@ export default function Navbar() {
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border md:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border xl:hidden"
             >
               {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
             </button>
@@ -156,9 +164,10 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-bg px-5 pb-10 pt-6 md:hidden"
+            data-lenis-prevent="" className="phone-menu fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto bg-bg px-5 pb-10 pt-6 xl:hidden"
           >
-            <nav aria-label="Mobile" className="flex flex-col">
+            <nav onClick={e=>{if(e.target.closest("a"))setOpen(false)}} aria-label="Mobile" className="flex flex-col">
+              {user && <NavLink className="block border-b border-border" to="/profile">{t("profile.title")}</NavLink>}
               {links.map((link, i) => (
                 <motion.div
                   key={link.to}

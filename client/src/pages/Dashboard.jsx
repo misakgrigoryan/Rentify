@@ -116,7 +116,7 @@ export default function Dashboard() {
           return <button key={id} aria-pressed={tab===id} onClick={()=>{
             if(tab===id)return;
             setStatus("loading");setMessage("");write({tab:id});
-          }}><Icon size={19}/>{t("dashboard.tabs."+id)}</button>
+          }}><Icon size={19}/>{id==="mine"?<><span className="sm:hidden">{t("compact.mine")}</span><span className="hidden sm:inline">{t("dashboard.tabs.mine")}</span></>:t("dashboard.tabs."+id)}</button>
         })}
       </div>
       {status==="ready"&&<h2 className="dash-count">{t("dashboard.tabs."+tab)} <span>{visible.length}</span></h2>}
