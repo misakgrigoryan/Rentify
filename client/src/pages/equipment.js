@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {ScrollTrigger} from 'gsap/ScrollTrigger'
-export function mount(host,index,progress,select){
+import {schedule} from './renderLoop'
+export function mount(host,index,progress,paint){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,50)
  cam.position.z=9
@@ -72,18 +72,14 @@ export function mount(host,index,progress,select){
   const light=new T.DirectionalLight(0xffffff,v);light.position.set(x,y,z);scene.add(light)
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- let x=0,y=0,visible=true,prev=-1,start=0,last=0
+ let x=0,y=0,prev=-1,start=0
  function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(w,h)
- cam.aspect=w/h;cam.position.z=Math.max(9,10/cam.aspect);cam.updateProjectionMatrix()}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,w<550?1.2:1.5));renderer.setSize(w,h)
+ cam.aspect=w/h;cam.position.z=Math.max(9,10/cam.aspect);cam.updateProjectionMatrix();paint.current?.()}
  const ro=new ResizeObserver(resize);ro.observe(host);resize()
- const io=new IntersectionObserver(([e])=>visible=e.isIntersecting);io.observe(host)
  host.onpointermove=e=>{x=e.offsetX/host.clientWidth-.5;y=e.offsetY/host.clientHeight-.5}
  host.onpointerleave=()=>x=y=0
- const trigger=!reduce.matches&&matchMedia('(min-width:900px) and (min-height:700px)').matches?ScrollTrigger.create({trigger:host.closest('.intro'),start:'top 64px',end:'+=85%',onUpdate:s=>{const i=Math.min(2,Math.floor(s.progress*3));if(i!==index.current)select(i)}}):null
- renderer.setAnimationLoop(time=>{
-  if(!visible||document.hidden||time-last<16)return
-  last=time
+ function frame(time){
   const n=index.current,m=models[n]
   if(prev!==n){start=time;prev=n;models.forEach(o=>o.visible=o===m)}
   const k=reduce.matches?0:Math.max(0,1-(time-start)/500)**3
@@ -92,6 +88,8 @@ export function mount(host,index,progress,select){
   if(!reduce.matches)rotors.forEach((r,i)=>r.rotation.y=time*.009*(i%2?1:-1))
   renderer.render(scene,cam)
   if(progress){progress(100);progress=null}
- })
- return ()=>{trigger?.kill();ro.disconnect();io.disconnect();host.onpointermove=host.onpointerleave=null;renderer.setAnimationLoop(null);scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});renderer.dispose();renderer.domElement.remove()}
+ }
+ const loop=schedule(host,reduce,frame)
+ paint.current=loop.draw
+ return ()=>{paint.current=null;loop.stop();ro.disconnect();host.onpointermove=host.onpointerleave=null;renderer.setAnimationLoop(null);scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});renderer.dispose();renderer.domElement.remove()}
 }

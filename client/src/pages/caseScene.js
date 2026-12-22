@@ -1,3 +1,4 @@
+import {schedule} from './renderLoop'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -37,10 +38,10 @@ export function createCase(host){
   camera.aspect=host.clientWidth/Math.max(1,host.clientHeight)
   camera.position.z=Math.max(8.1,9.3/camera.aspect)
   camera.updateProjectionMatrix()
-  render.setPixelRatio(Math.min(devicePixelRatio,1.6))
+  render.setPixelRatio(Math.min(devicePixelRatio,1.35))
   render.setSize(host.clientWidth,host.clientHeight)
  }
- const size=new ResizeObserver(resize);size.observe(host);resize()
+ resize()
  host.onpointermove=e=>{x=e.offsetX/host.clientWidth-.5;y=e.offsetY/host.clientHeight-.5}
  host.onpointerleave=()=>x=y=0
  function frame(time){
@@ -49,9 +50,10 @@ export function createCase(host){
   model.position.y=k*Math.sin(time*.0014)*.09
   render.render(scene,camera)
  }
- const io=new IntersectionObserver(([e])=>render.setAnimationLoop(e.isIntersecting?frame:null))
- io.observe(host)
- return ()=>{io.disconnect();size.disconnect();host.onpointermove=host.onpointerleave=null
+ const loop=schedule(host,motion,frame)
+ const size=new ResizeObserver(()=>{resize();loop.draw()})
+ size.observe(host)
+ return ()=>{loop.stop();size.disconnect();host.onpointermove=host.onpointerleave=null
   render.setAnimationLoop(null);model.children.forEach(m=>{m.geometry.dispose();m.material.dispose()})
   render.dispose();render.domElement.remove()}
 }

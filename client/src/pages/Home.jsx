@@ -14,7 +14,7 @@ import './closing.css'
 import Stage from './Stage'
 gsap.registerPlugin(ScrollTrigger)
 export default function Home(){
- const {t,i18n}=useTranslation(),nav=useNavigate(),root=useRef(null)
+ const {t,i18n}=useTranslation(),nav=useNavigate(),root=useRef(null),slide=useRef(null)
  const [items,set]=useState(null),[retry,again]=useState(0)
  useEffect(()=>{
   let active=true
@@ -29,10 +29,23 @@ export default function Home(){
    root.current.querySelectorAll('section:not(:first-child):not(.outro)').forEach(el=>{
     gsap.from(el,{y:42,scrollTrigger:{trigger:el,start:'top bottom',end:'top 62%',scrub:.5}})
    })
-   if(matchMedia('(min-width: 900px) and (min-height: 700px)').matches) ScrollTrigger.create({trigger:'.intro',start:'top 64px',end:'+=85%',pin:true,pinSpacing:true})
+  },root)
+  mm.add('(min-width:900px) and (min-height:700px) and (prefers-reduced-motion:no-preference)',()=>{
+   const intro=root.current.querySelector('.intro')
+   let previous=0
+   ScrollTrigger.create({trigger:intro,start:'top 64px',end:'+=85%',pin:true,pinSpacing:true,refreshPriority:1,
+    onUpdate:self=>{
+     const next=Math.min(2,Math.floor(self.progress*3))
+     if(previous!==next){previous=next;slide.current?.(next)}
+    }
+   })
   },root)
   return ()=>mm.revert()
  },[])
+ useEffect(()=>{
+  const id=requestAnimationFrame(()=>ScrollTrigger.refresh())
+  return ()=>cancelAnimationFrame(id)
+ },[items,i18n.language])
  return <div ref={root} className="studio" lang={i18n.language}>
  <section className="intro"><div>
  <small><MapPin size={15}/> {t('studio.region')} &nbsp; / &nbsp; RENTIFY</small>
@@ -41,7 +54,7 @@ export default function Home(){
  <form onSubmit={e=>{e.preventDefault();nav('/products?q='+encodeURIComponent(e.currentTarget.q.value.trim()))}}>
  <Search size={20}/><input name="q" aria-label={t('studio.query')} placeholder={t('studio.query')}/><button aria-label={t('nav.browse')}><ArrowUpRight/></button></form>
  <Link className="jump" to="/products">{t('home.browseItems')} ↗</Link>
- </div><Stage/></section>
+ </div><Stage slide={slide}/></section>
  <section className="catalog"><div><small>02 / 06</small><h2>{t('home.categories')}</h2></div>
  <div>{Object.entries(CATEGORY_ICONS).map(([c,Icon])=><Link key={c} to={'/products?category='+c}><Icon/>{t('categories.'+c)}<ArrowUpRight/></Link>)}</div></section>
  <ServiceTiles/>

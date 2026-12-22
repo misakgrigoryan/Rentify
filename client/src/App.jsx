@@ -1,26 +1,27 @@
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout.jsx";
-import Home from "./pages/Home.jsx";
-import Products from "./pages/Products.jsx";
-import ProductDetails from "./pages/ProductDetails.jsx";
-import OwnerProfile from "./pages/OwnerProfile.jsx";
-import Privacy from "./pages/Privacy.jsx";
-import Terms from "./pages/Terms.jsx";
-import Refund from "./pages/Refund.jsx";
-import Cookies from "./pages/Cookies.jsx";
-import DataRequest from "./pages/DataRequest.jsx";
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
-import ResetPassword from "./pages/ResetPassword.jsx";
-import AddListing from "./pages/AddListing.jsx";
-import ReviewPage from "./pages/ReviewPage.jsx";
-import Profile from "./pages/Profile.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import Favorites from "./pages/Favorites.jsx";
-import Admin from "./pages/Admin.jsx";
-import Messages from "./pages/Messages.jsx";
-import NotFound from "./pages/NotFound.jsx";
+const Home = lazy(() => import("./pages/Home.jsx"));
+const Products = lazy(() => import("./pages/Products.jsx"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails.jsx"));
+const OwnerProfile = lazy(() => import("./pages/OwnerProfile.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy.jsx"));
+const Terms = lazy(() => import("./pages/Terms.jsx"));
+const Refund = lazy(() => import("./pages/Refund.jsx"));
+const Cookies = lazy(() => import("./pages/Cookies.jsx"));
+const DataRequest = lazy(() => import("./pages/DataRequest.jsx"));
+const Login = lazy(() => import("./pages/Login.jsx"));
+const Register = lazy(() => import("./pages/Register.jsx"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.jsx"));
+const AddListing = lazy(() => import("./pages/AddListing.jsx"));
+const ReviewPage = lazy(() => import("./pages/ReviewPage.jsx"));
+const Profile = lazy(() => import("./pages/Profile.jsx"));
+const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
+const Favorites = lazy(() => import("./pages/Favorites.jsx"));
+const Admin = lazy(() => import("./pages/Admin.jsx"));
+const Messages = lazy(() => import("./pages/Messages.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 export default function App() {
   return (

@@ -88,3 +88,8 @@
  [data-studio] .fixed:has(>button.absolute.right-3) p{font-size:12px;line-height:1.45}
  [data-studio] .fixed:has(>button.absolute.right-3) span.shrink-0{display:none}
 }
+.stage-icon{position:absolute;inset:25% 30%;width:40%;height:45%;stroke-width:1.2;pointer-events:none}
+@media(max-width:600px){
+ [data-studio] main input:not([type=checkbox]),[data-studio] main select,[data-studio] main textarea{font-size:16px}
+ .studio .intro form button,.studio .dial button{width:44px;height:44px}
+}

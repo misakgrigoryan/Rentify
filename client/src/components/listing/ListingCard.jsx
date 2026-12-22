@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
@@ -12,7 +12,8 @@ export default function ListingCard({ listing, index = 0, onRemoved }) {
   const { t, i18n } = useTranslation();
   const route = useLocation();
   const Icon = getCategoryIcon(listing.category);
-  const image = listing.imageUrls?.[0];
+  const [failed,fail]=useState(null);
+  const image = listing.imageUrls?.[0]!==failed && listing.imageUrls?.[0];
   const unit = listing.unit === "HOUR" ? t("common.hour") : t("common.day");
   const title = localized(listing, "title", i18n.language);
 
@@ -40,7 +41,7 @@ export default function ListingCard({ listing, index = 0, onRemoved }) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index,4) * 0.045, type: "spring", stiffness: 200, damping: 20 }}
       className="h-full [perspective:900px]"
@@ -59,7 +60,7 @@ export default function ListingCard({ listing, index = 0, onRemoved }) {
               {image ? (
                 <motion.img
                   layoutId={`listing-photo-${listing.id}`}
-                  src={image}
+                  src={image} loading={index<3?"eager":"lazy"} decoding="async" onError={()=>fail(image)}
                   alt={title}
                   className="h-full w-full object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-110"
                 />
